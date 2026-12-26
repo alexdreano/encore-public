@@ -2,7 +2,7 @@
 
 Ce qui est partagé publiquement à propos d'Encore, une application pour guitaristes en préparation.
 
-**La maquette : https://alecdreano.github.io/encore-public/**
+**La maquette : https://alexdreano.github.io/encore-public/**
 
 Maquette de travail : rien n'est définitif, et le contenu musical n'a pas encore été relu par un professeur.
 

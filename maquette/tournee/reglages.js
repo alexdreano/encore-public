@@ -70,7 +70,7 @@
     idee: 'Chaque réglage a son écran, simple, ouvert depuis le profil.',
     etats: [['seances', 'Mes séances'], ['son', 'Son'], ['theme', 'Thème'], ['notes', 'Notes'], ['compte', 'Mon compte']],
     html: (D, e = 'seances') => {
-      if (e === 'seances') return `${UI.tete('Mes séances', { retour: 'profil' })}<div class="u-corps"><p class="doux">Choisis les morceaux de ta setlist et la durée de chacun.</p>
+      if (e === 'seances') return `${UI.tete('Mes séances', { retour: 'profil' })}<div class="u-corps"><p class="doux">Choisis les exercices de ton Daily et la durée de chacun.</p>
         <div class="liste">${D.seances.map((s) => `<button class="on" aria-pressed="true"><span>${s.nom}<small>${s.duree}</small></span><i class="inter"></i></button>`).join('')}</div>
         <div class="liste"><button><span>J’ai ma guitare<small>Sinon, seulement oreille et théorie</small></span><span>Oui</span></button><button><span>Rappel du soir<small>Une notification, une seule</small></span><span>19 h</span></button></div></div>`;
       if (e === 'compte') return `${UI.tete('Mon compte', { retour: 'profil' })}<div class="u-corps">
@@ -173,7 +173,7 @@
     etats: [['horsligne', 'Hors connexion'], ['micro', 'Autoriser le micro'], ['rappel', 'Rappel du soir'], ['verrou', 'Niveau verrouillé']],
     html: (D, e = 'horsligne') => {
       const M = {
-        horsligne: ['Pas de réseau', 'Les outils et ta setlist du jour restent là. Le reste reviendra avec la connexion.', 'Aller aux outils', 'outils', '<path d="M30 70q50-44 100 0M52 92q28-24 56 0" fill="none" stroke="var(--doux)" stroke-width="9" stroke-linecap="round"/><circle cx="80" cy="116" r="9" fill="var(--doux)"/><path d="M36 30l92 100" stroke="var(--accent)" stroke-width="10" stroke-linecap="round"/>'],
+        horsligne: ['Pas de réseau', 'Les outils et ton Daily restent là. Le reste reviendra avec la connexion.', 'Aller aux outils', 'outils', '<path d="M30 70q50-44 100 0M52 92q28-24 56 0" fill="none" stroke="var(--doux)" stroke-width="9" stroke-linecap="round"/><circle cx="80" cy="116" r="9" fill="var(--doux)"/><path d="M36 30l92 100" stroke="var(--accent)" stroke-width="10" stroke-linecap="round"/>'],
         micro: ['Pour t’accorder', 'Le micro ne sert qu’à l’accordeur. Rien n’est enregistré (à confirmer).', 'Autoriser le micro', 'accordeur', '<rect x="62" y="20" width="36" height="68" rx="18" fill="var(--encre)"/><path d="M44 68q0 38 36 38t36-38M80 106v28M58 136h44" fill="none" stroke="var(--encre)" stroke-width="8" stroke-linecap="round"/>'],
         rappel: ['La scène s’allume', 'Un rappel à 19 h, seulement les jours où tu n’as pas encore joué.', 'Activer le rappel', 'jour', '<path d="M40 108V72a40 40 0 0 1 80 0v36l12 14H28z" fill="var(--or)" stroke="var(--encre)" stroke-width="5" stroke-linejoin="round"/><path d="M66 132a15 15 0 0 0 28 0M80 32V20" fill="none" stroke="var(--encre)" stroke-width="6" stroke-linecap="round"/>'],
         verrou: ['Pas encore', 'Termine le niveau en cours pour ouvrir la suite de la route.', 'Retour à mon niveau', 'cours', '<rect x="40" y="70" width="80" height="64" rx="12" fill="var(--encre)"/><path d="M55 70V52a25 25 0 0 1 50 0v18" fill="none" stroke="var(--encre)" stroke-width="11"/><circle cx="80" cy="102" r="9" fill="var(--fond)"/>'],

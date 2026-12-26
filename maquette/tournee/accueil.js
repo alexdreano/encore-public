@@ -61,7 +61,7 @@
     id: 'deroule', nom: 'Voilà ton plan de route',
     idee: 'Avant de demander quoi que ce soit : les quatre étapes, le long d’une route qui descend à gauche jusqu’au bouton.',
     html: () => {
-      const etapes = [['Ton compte', 'Pour garder ta route.'], ['Ton audition', 'On écoute où tu en es, guitare en main.'], ['Ta route', 'Elle part de ce que tu sais déjà.'], ['Ta première setlist', 'Quelques minutes, dès ce soir.']];
+      const etapes = [['Ton compte', 'Pour garder ta route.'], ['Ton niveau', 'Quelques questions, guitare en main. C’est toi qui réponds.'], ['Ta route', 'Elle part de ce que tu sais déjà.'], ['Ton premier Daily', 'Quelques minutes, dès ce soir.']];
       const d = 'M40 32C8 64 8 96 40 128S72 192 40 224S8 288 40 320S40 372 40 400';
       const trait = (c, w, plus = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="butt" vector-effect="non-scaling-stroke" ${plus}/>`;
       return `<header><button class="retour" data-go="bienvenue" aria-label="Retour">${ico('retour', 20)}</button></header>

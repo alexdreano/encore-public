@@ -1,0 +1,25 @@
+/* La dernière salle de chaque route est vivante. */
+.a-balai{animation:a-balai 7s ease-in-out infinite alternate}
+.a-clin{animation:a-clin 2.4s ease-in-out infinite}
+.a-feu{animation:a-feu 3.9s ease-out infinite}
+.a-fusee{animation:a-fusee 3.9s ease-out infinite}
+.px{animation-timing-function:steps(9)}
+.a-flamme{transform-box:fill-box;transform-origin:50% 100%;animation:a-flamme 1.3s ease-in-out infinite alternate}
+.a-monte{animation:a-monte 5s linear infinite}
+.a-tombe{animation:a-tombe 9s linear infinite}
+.a-onde{animation:a-onde 3.6s linear infinite}
+.a-tour{animation:a-tour 90s linear infinite}
+.a-phare{animation:a-phare 7s ease-in-out infinite}
+.a-flotte{animation:a-flotte 5s ease-in-out infinite alternate}
+@keyframes a-balai{from{transform:rotate(var(--a))}to{transform:rotate(var(--b))}}
+@keyframes a-clin{50%{opacity:.2}}
+@keyframes a-feu{0%,24%{opacity:0;transform:scale(.04)}27%{opacity:1;transform:scale(.18)}55%{opacity:1;transform:scale(.95)}90%{opacity:0;transform:translateY(12px) scale(1.12)}100%{opacity:0;transform:scale(1.12)}}
+@keyframes a-fusee{0%{opacity:0;transform:translateY(150px)}3%{opacity:1}24%{opacity:1;transform:translateY(0)}27%,100%{opacity:0;transform:translateY(0)}}
+@keyframes a-flamme{from{transform:scale(1.04,.94) skewX(-2.5deg)}to{transform:scale(.95,1.06) skewX(3deg)}}
+@keyframes a-monte{0%{opacity:0;transform:translate(0,60px)}15%{opacity:1}100%{opacity:0;transform:translate(14px,-190px)}}
+@keyframes a-tombe{0%{opacity:0;transform:translate(0,-60px)}15%,80%{opacity:1}100%{opacity:0;transform:translate(-26px,260px)}}
+@keyframes a-onde{0%,100%{opacity:.18}12%{opacity:1}45%{opacity:.18}}
+@keyframes a-tour{to{transform:rotate(360deg)}}
+@keyframes a-phare{0%,100%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+@keyframes a-flotte{to{transform:translateY(-7px)}}
+@media (prefers-reduced-motion:reduce){[class^="a-"]{animation:none}.a-feu,.a-fusee{display:none}}

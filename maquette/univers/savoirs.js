@@ -1,0 +1,81 @@
+// Ce que veut dire chaque niveau de chaque talent. Pour chacun : [ce qu'il apporte de plus, les cours qui y mènent, ce qu'on sait faire].
+// Un niveau comprend tous ceux d'en dessous. Les cours donnent aussi leur palier aux exercices : `verifier.js` contrôle qu'aucun ne manque.
+// Proposition, à faire relire par un professeur. Le niveau 10 n'a pas de cours : c'est la même chose, sans préparation.
+const SAVOIRS = {
+  accords: [
+    ['Tu découvres les accords.', '', []],
+    ['Tu sais lire un accord avant de le jouer.', 'diag', ['Lire un diagramme : quel doigt, quelle corde, quelle case']],
+    ['Tes premiers accords ouverts.', 'mim lam mimlam mi lami la re lare grille', ['Faire sonner Mi m, La m, Mi, La et Ré', 'Passer de l’un à l’autre en gardant le tempo', 'Ne pas jouer les cordes en trop', 'Accompagner un morceau à trois accords']],
+    ['Les accords de presque toutes les chansons simples.', 'do sol1 soldo sol rem power powerdep etouffe sept douze petitfa pima', ['Jouer Do, Sol, Ré m et le petit Fa', 'Enchaîner Sol, Ré, Mi m et Do', 'Déplacer des power chords et les étouffer avec la paume', 'Jouer La7, Mi7, Ré7 et Sol7, et un blues en douze mesures', 'Jouer un arpège simple sur trois accords']],
+    ['Les barrés, partout sur le manche.', 'barre barresonne barredur formemi formela reflexe melange septbarre liens ornement capo pincer arpchange melpouce', ['Jouer un barré où toutes les notes sonnent, sans serrer trop fort', 'Jouer n’importe quel accord majeur ou mineur en barré', 'Mélanger accords ouverts et barrés', 'Jouer 7, majeur 7 et mineur 7 en barré', 'Relier et décorer les accords', 'Changer de hauteur avec un capodastre', 'Accompagner aux doigts, avec un petit air par-dessus la basse']],
+    ['Des couleurs au-delà du majeur et du mineur.', 'transpo classiques sus add dim semidim aug minmaj', ['Jouer une même grille dans une autre tonalité', 'Jouer les suites les plus courantes dans deux tonalités', 'Jouer les accords suspendus et ajoutés', 'Jouer diminué, semi-diminué et augmenté', 'Jouer mineur majeur 7 et mineur 6']],
+    ['Des accords riches, sans saut de main.', 'neuf septsus triades slash drop2 drop3 treize voix', ['Jouer neuvièmes, onzièmes, treizièmes et 7sus4', 'Jouer un accord dans tous ses renversements', 'Faire descendre la basse sous un accord', 'Enchaîner une grille en bougeant le moins de doigts possible']],
+    ['Le jazz, le funk, le reggae et la bossa.', 'alt9 alt5 dvamaj dvamin secondaires funk reggae bossa enrichir', ['Jouer les dominantes altérées', 'Jouer un deux-cinq-un, majeur ou mineur, dans trois tonalités', 'Glisser des accords de passage dans une grille', 'Tenir un funk, un reggae et une bossa', 'Habiller une grille simple']],
+    ['Tu arranges et tu composes.', 'dropd ouvert quartal clusters cinqf arrange composer composer2 chordmel seul', ['Jouer en Ré grave et en accordage ouvert', 'Jouer des accords en quartes et des accords à notes serrées', 'Jouer un accord dans cinq positions', 'Accompagner sans te répéter', 'Composer une grille, puis un morceau', 'Jouer basse, accords et mélodie, seul à la guitare']],
+    ['Plus rien à préparer.', '', ['Jouer à vue n’importe quelle grille, dans toutes les tonalités', 'Arranger un morceau sur le moment']],
+  ],
+  gammes: [
+    ['Tu découvres les mélodies.', '', []],
+    ['Tes premiers airs, au médiator.', 'air riffgrave changer doigts retour melo tenue', ['Jouer un air simple et un riff sur les cordes graves', 'Changer de corde sans la chercher', 'Utiliser un doigt par case', 'Jouer en aller-retour au médiator', 'Tenir une mélodie entière avec le clic']],
+    ['La pentatonique, propre et liée.', 'penta propre riff geste traverse marteau glisse', ['Monter et descendre la pentatonique mineure en case 5', 'Étouffer les cordes que tu ne joues pas', 'Traverser les cordes sans accrocher', 'Marteler, tirer et glisser d’une note à l’autre', 'Jouer un riff en aller-retour']],
+    ['Tu improvises.', 'mineure majeure phrase silence bend vibrato pentamaj', ['Jouer les gammes mineure et majeure, et la pentatonique majeure', 'Improviser avec trois, puis cinq notes', 'Répondre à une phrase et laisser des silences', 'Tirer une corde et la faire vibrer']],
+    ['Tu construis un solo.', 'synchro triolet troisnotes saut posee arrivee double repeter construit', ['Garder les deux mains ensemble quand ça accélère', 'Jouer en triolets, à trois notes par corde et en sautant une corde', 'Finir une phrase sur une note de l’accord', 'Jouer deux notes à la fois', 'Construire un solo de seize mesures']],
+    ['Tout le manche, et les premiers modes.', 'pentas blues mineures majeures minharm releve3 assembler dorien dorien2 mixo mixo2 lydien', ['Jouer pentatoniques, blues, mineure et majeure de la case 0 à 12', 'Jouer la mineure harmonique', 'Rejouer un solo relevé à l’oreille', 'Jouer en lydien, improviser en dorien et en mixolydien']],
+    ['Ton solo suit les accords.', 'phrygien locrien parallele bascule cibles arpeges arp7 superpose respire motif', ['Jouer les sept modes et changer de mode en route', 'Viser la bonne note à chaque accord', 'Enchaîner des arpèges, septièmes comprises', 'Développer une idée en laissant respirer tes phrases']],
+    ['Le jazz, et des techniques rapides.', 'phrydom lydom dimgamme chroma dva dehors pentasup legato economie', ['Improviser sur un deux-cinq-un', 'Utiliser notes de passage, gammes altérée et diminuée', 'Sortir de la gamme et y revenir', 'Superposer des pentatoniques', 'Jouer lié sur tout le manche et balayer un arpège']],
+    ['Ta propre voix.', 'tapping harmo groupes impaires styleblues stylejazz copier bascule2 dialogue theme histoire libre', ['Jouer en tapping et en harmoniques', 'Improviser en sept temps et décaler un motif', 'Parler blues, rock, jazz et funk à ta façon', 'Improviser à plusieurs', 'Écrire un thème', 'Improviser cinq minutes en racontant quelque chose']],
+    ['Plus rien à préparer.', '', ['Improviser sur une grille que tu découvres, dans tous ces styles']],
+  ],
+  manche: [
+    ['Tu découvres le manche.', '', []],
+    ['Tu te repères sur les cordes.', 'cordes mediator tab', ['Trouver et jouer chacune des six cordes', 'Lire une tablature : quelle corde, quelle case']],
+    ['Toutes les notes du bas du manche.', 'bas65 bas43 bas21 viser powerdep', ['Nommer et trouver toutes les notes, de la case 0 à 5', 'Trouver la basse d’un accord et la case d’un power chord', 'Viser une corde sans regarder']],
+    ['Tu montes au milieu du manche.', 'mil65 quinte penta tierces formemi formela mineure', ['Trouver les notes des deux cordes graves, de la case 5 à 10', 'Trouver quinte, octave et tierces depuis une note', 'Placer la pentatonique et la gamme mineure en case 5', 'Trouver la case de n’importe quel barré']],
+    ['Tout le milieu du manche.', 'mil43 mil21 pentamaj dansaccord arrivee', ['Trouver toutes les notes, de la case 5 à 10', 'Placer la pentatonique majeure', 'Repérer les notes d’un accord autour de ta main']],
+    ['Le manche en entier.', 'haut12 relier pentas blues', ['Trouver toutes les notes, de la case 0 à 12', 'Trouver la même note à plusieurs endroits', 'Relier les positions de la pentatonique', 'Placer la note bleue']],
+    ['Les intervalles et les renversements.', 'quartes sixtes lirenotes triades drop2 voix', ['Trouver n’importe quel intervalle', 'Jouer au bon endroit une note lue sur une partition', 'Repérer la note de base dans un accord renversé', 'Trouver la note commune à deux accords']],
+    ['Les modes et les cinq formes.', 'modes dorien mixo phrygien cinqf chordmel', ['Placer les sept modes et la note qui les distingue', 'Relier les cinq formes d’un accord', 'Trouver la note du dessus pour porter une mélodie']],
+    ['Les arpèges et les gammes rares.', 'cibles arpeges arp7 phrydom dimgamme tons harmo', ['Trouver la tierce de chaque accord', 'Placer n’importe quel arpège, septièmes comprises', 'Placer phrygien dominant, diminuée et gamme par tons', 'Trouver les harmoniques']],
+    ['Le manche n’a plus de coin inconnu.', '', ['Trouver tout de suite note, intervalle, accord ou gamme, depuis n’importe quelle case']],
+  ],
+  rythme: [
+    ['Tu découvres le rythme.', '', []],
+    ['Tu tiens la pulsation.', 'pulse gratter avant nuance', ['Garder la pulsation quand le son se coupe', 'Gratter sur chaque temps', 'Changer d’accord à temps', 'Jouer fort ou doux']],
+    ['Tu grattes en bas et en haut.', 'riffgrave couper bras erreur haut soldo quatre valse viser tenue', ['Garder le bras en mouvement et jouer des croches', 'Tenir une rythmique sur quatre accords', 'Jouer à trois temps', 'Couper le son net', 'Continuer après une erreur', 'Tenir le rythme d’un riff ou d’une mélodie']],
+    ['Tu varies tes rythmiques.', 'power croches etouffe pima alterne doubles riff geste', ['Jouer à contretemps', 'Alterner étouffé et ouvert', 'Jouer des doubles croches avec un accent', 'Garder un arpège régulier, un doigt par corde', 'Accélérer sans forcer']],
+    ['Tu accompagnes une chanson entière.', 'syncope shuffle pincer arpchange melpouce picking melange sixhuit structure chanter suivre', ['Jouer des syncopes, un blues balancé et un six-huit', 'Garder le pouce régulier pendant que les doigts jouent autre chose', 'Changer d’accord sans trou', 'Changer de rythmique au refrain', 'Chanter sur deux accords', 'Suivre un tempo qui bouge']],
+    ['Tu lis et tu reproduis un rythme.', 'synchro triolet lirerythme relrythme', ['Passer de deux à trois, puis quatre notes par temps', 'Lire noires, croches et silences', 'Rejouer une rythmique que tu viens d’entendre']],
+    ['Le funk et le reggae.', 'funk reggae respire', ['Tenir un funk en doubles croches étouffées', 'Jouer reggae et ska à contretemps', 'Commencer une phrase ailleurs que sur le premier temps']],
+    ['La bossa et l’arrangement.', 'bossa arrange composer2', ['Jouer une bossa, pouce et doigts séparés', 'Laisser de la place aux autres', 'Trouver une rythmique pour chaque partie d’un morceau']],
+    ['Tu joues avec le temps.', 'groupes histoire', ['Jouer trois notes sur quatre temps sans te perdre', 'Faire monter un solo, du calme au sommet']],
+    ['Le temps est en toi.', '', ['Garder ta place dans n’importe quelle mesure, à tous les tempos, sans repère']],
+  ],
+  oreille: [
+    ['Tu commences à écouter.', '', []],
+    ['Tu entends ce qui change.', 'mi lami couper valse', ['Distinguer Mi et Mi m', 'Entendre quand l’accord change', 'Entendre un son net ou qui traîne', 'Reconnaître trois ou quatre temps']],
+    ['Tu suis une suite d’accords.', 'quatre suites croches syncope sept barresonne changer quinte propre', ['Retrouver l’ordre de quatre accords connus', 'Reconnaître maison, départ et tension', 'Reconnaître un rythme, une syncope et une septième', 'Entendre si une mélodie monte ou descend', 'Distinguer quinte et octave', 'Repérer une corde étouffée ou un jeu brouillé']],
+    ['Tu trouves les accords d’une chanson.', 'shuffle septbarre sixhuit structure oreillegrille suivre tierces glisse majeure', ['Retrouver quatre accords et dire s’ils sont majeurs ou mineurs', 'Repérer le refrain et retrouver ta place', 'Reconnaître droit, balancé et six-huit', 'Distinguer 7, majeur 7 et mineur 7', 'Distinguer tierces et gammes majeures ou mineures', 'Reconnaître lié, glissé ou piqué']],
+    ['Tu retrouves une phrase courte.', 'phrase bend quellegamme posee repeter construit', ['Retrouver trois notes', 'Entendre si une corde tirée est juste', 'Dire si un morceau est majeur ou mineur', 'Entendre une note posée ou qui frotte', 'Repérer ce qui change dans un motif et les moments d’un solo']],
+    ['Les intervalles et la tonalité.', 'quartes sixtes triade lirerythme tonalite cadences', ['Reconnaître tous les intervalles', 'Reconnaître majeur, mineur et diminué', 'Trouver la note de la maison', 'Entendre si une phrase est finie', 'Retrouver à l’écrit un rythme entendu']],
+    ['Tu relèves un morceau entier.', 'sept7 classiques minmel basse releve1 relrythme releve2 releve3 assembler', ['Relever la basse, les accords et la rythmique', 'Relever une mélodie et un solo', 'Reconnaître les degrés et les suites courantes', 'Distinguer les trois gammes mineures']],
+    ['Les couleurs riches.', 'sus semidim aug minmaj septsus slash alt9 dvamaj dvamin teintes dorien2 lydien eolien motif', ['Reconnaître suspendu, augmenté, semi-diminué et dominante altérée', 'Entendre quelle note est à la basse', 'Repérer un deux-cinq-un', 'Reconnaître dorien, lydien et éolien', 'Reprendre aussitôt une phrase entendue']],
+    ['Les surprises et les détails.', 'triton emprunt moduler quartal clusters locrien parallele tons chroma dehors impaires styleblues stylejazz copier bascule2 dialogue', ['Entendre un changement de tonalité, un emprunt ou une substitution', 'Reconnaître tous les modes et la gamme par tons', 'Reconnaître les accords en quartes et les notes qui frottent', 'Entendre quand un solo sort de la gamme et y revient', 'Compter une mesure à cinq ou sept temps', 'Reconnaître un style et relever ses phrases']],
+    ['Tu entends, tu joues.', '', ['Rejouer presque tout ce que tu entends, à la première ou à la deuxième écoute']],
+  ],
+  theorie: [
+    ['Tu découvres la théorie.', '', []],
+    ['Les sept notes.', 'notes grille', ['Réciter les sept notes et leurs écarts', 'Dire qui est le 1, le 4 et le 5 dans une grille à trois accords']],
+    ['Pourquoi des accords vont ensemble.', 'degres douze capo quellegamme', ['Numéroter les accords de Sol et repérer l’intrus', 'Te situer dans un blues en douze mesures', 'Choisir la case du capodastre', 'Choisir la gamme qui va sur une grille']],
+    ['Les accords et les gammes, démontés.', 'dansaccord construire triade mineures majeures', ['Trouver les trois notes d’un accord', 'Changer un accord majeur en mineur ou en diminué', 'Construire une gamme majeure ou mineure depuis n’importe quelle note']],
+    ['Les tonalités.', 'lirenotes quintes tonalite sept7 transpo', ['Nommer les notes d’une partition simple', 'Dire combien de dièses a une tonalité, et trouver sa voisine', 'Trouver la tonalité d’une grille', 'Donner les sept accords d’une tonalité', 'Transposer une grille']],
+    ['La tension et le repos.', 'cadences minharm minmel releve2', ['Reconnaître les fins les plus courantes', 'Expliquer les mineures harmonique et mélodique', 'Vérifier des accords relevés grâce aux degrés']],
+    ['Les accords riches et les modes.', 'add dim treize alt5 modes eolien', ['Dire quelle note un accord ajoute, et laquelle enlever', 'Placer un accord diminué', 'Dire vers quel accord va une dominante altérée', 'Expliquer d’où viennent les sept modes']],
+    ['Tu transformes une grille.', 'secondaires triton emprunt moduler enrichir dropd composer', ['Préparer ou remplacer un accord', 'Repérer un accord emprunté', 'Changer de tonalité par un accord pivot', 'Enrichir une grille ou en composer une', 'Retrouver les notes avec la corde grave en Ré']],
+    ['Le bon son sur le bon accord.', 'bascule superpose lydom pentasup theme', ['Choisir le mode qui va sur chaque accord', 'Prévoir la couleur d’un arpège ou d’une pentatonique superposés', 'Expliquer lydien ♭7 et altérée', 'Trouver les accords d’un thème']],
+    ['Tu expliques ce que tu joues.', '', ['Analyser n’importe quel morceau et proposer plusieurs façons de l’arranger']],
+  ],
+};
+// Le niveau à partir duquel une tournée compte comme terminée. Première estimation, à régler avec de vrais guitaristes.
+const ATTENDU = { garage: { manche: 2, accords: 2 }, feu: { accords: 5, rythme: 5, oreille: 4 }, cap: { gammes: 5, manche: 5, oreille: 5 }, ondes: { oreille: 7, theorie: 6, manche: 7 }, gratte: { accords: 9, theorie: 8, oreille: 9 }, piste: { gammes: 9, oreille: 9 }, ultime: { gammes: 11 } }; // 11 : jamais acquis par une évaluation
+const PALIER = Object.fromEntries(Object.entries(SAVOIRS).map(([c, l]) => [c, Object.fromEntries(l.flatMap(([, b], i) => b.split(' ').filter(Boolean).map((k) => [k, i + 1])))]));
+if (typeof module !== 'undefined') module.exports = { SAVOIRS, ATTENDU, PALIER };
