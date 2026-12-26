@@ -1,0 +1,20 @@
+/* Ambiances : les écrans n'utilisent que ces variables (les illustrations peuvent avoir leurs couleurs). */
+.ecran { --fond:#fbf1dc; --fond2:#f3e4c4; --encre:#241d45; --doux:#5f587a; --carte:#fffaf0; --ligne:#e3d3ae; --accent:#d9553f; --sur-accent:#fff; --accent2:#2f7f6d; --or:#e9a92b; --route:#e9d2a0; --titre:"Avenir Next", ui-rounded, system-ui, sans-serif; --texte:"Avenir Next", system-ui, sans-serif; --rayon:18px; background:var(--fond); color:var(--encre); font:15px/1.4 var(--texte); }
+.amb-nuit .ecran { --fond:#12101f; --fond2:#1a1730; --encre:#f4efe2; --doux:#aaa3c4; --carte:#201c38; --ligne:#342e54; --accent:#ff6b4a; --sur-accent:#1a0d09; --accent2:#63d6bd; --or:#ffc552; --route:#2c2649; }
+.amb-affiche .ecran { --fond:#efe6d2; --fond2:#e4d8bd; --encre:#17140f; --doux:#59503f; --carte:#f8f1e0; --ligne:#c9bb98; --accent:#b3341f; --sur-accent:#fff5e4; --accent2:#1f4e5f; --or:#b9831a; --route:#d6c49c; --titre:"Avenir Next Condensed", "Arial Narrow", sans-serif; --rayon:4px; }
+.ecran * { box-sizing:border-box; }
+.ecran button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; text-align:inherit; }
+.ecran h2, .ecran h3, .ecran p { margin:0; }
+.ecran h2, .ecran h3 { font-family:var(--titre); line-height:1.1; }
+/* Gabarit : .u-tete (fixe), .u-corps (défile), .u-nav (fixe). */
+.u-tete { flex:none; display:flex; align-items:center; gap:10px; padding:16px 16px 10px; }
+.u-tete h2 { font-size:24px; font-weight:800; }
+.u-tete small { display:block; font-size:12px; font-weight:700; color:var(--doux); }
+.u-tete .u-titres { flex:1; min-width:0; }
+.u-rond { flex:none; width:44px; height:44px; border-radius:50%; display:grid; place-items:center; background:var(--carte); border:2px solid var(--ligne); font-weight:800; }
+.ecran button.u-rond { display:grid; text-align:center; background:var(--carte); border:2px solid var(--ligne); }
+.u-corps { flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; scrollbar-width:none; }
+.u-nav { flex:none; display:grid; grid-template-columns:repeat(5,1fr); padding:6px 4px 10px; background:var(--carte); border-top:1px solid var(--ligne); }
+.ecran .u-nav button { min-height:52px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:12px; font-weight:700; color:var(--doux); border-radius:14px; }
+.ecran .u-nav button.on { color:var(--accent); background:var(--fond2); }
+.ecran .u-cta { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:52px; border-radius:999px; background:var(--accent); color:var(--sur-accent); font-weight:800; text-align:center; }
