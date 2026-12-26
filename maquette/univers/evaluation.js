@@ -18,8 +18,8 @@
   const bal = ECRANS.balance[0], qst = ECRANS.question[0], pt = ECRANS.point[0];
   ECRANS.balance = []; ECRANS.question = []; ECRANS.point = [];
   ECRAN('balance', [{ ...bal, etats: null, html: (D, p) => {
-    const n = +p || 0, h = bal.html(D, 'debut');
-    return h.replace(/L’audition · 2 sur 2/, 'Évaluation').replace(/data-go="estimer[^"]*"/, 'data-go="profil"').replace(/<p class="doux">[\s\S]*?<\/p>/, `<p class="doux">${n === 6 ? 'Les six passages sont faits.' : `${n} passage${n > 1 ? 's' : ''} sur 6, environ deux minutes chacun. Réponds honnêtement : « Je ne sais pas » est une bonne réponse.`}</p>`)
+    const n = +p || 0, premiere = enArrivee(), h = bal.html(D, 'debut');
+    return (premiere ? h : h.replace(/L’audition · 2 sur 2/, 'Évaluation').replace(/data-go="estimer[^"]*"/, 'data-go="profil"')).replace(/<p class="doux">[\s\S]*?<\/p>/, `<p class="doux">${n === 6 ? 'Les six passages sont faits.' : `${n ? `${n} passage${n > 1 ? 's' : ''} sur 6.` : 'Six passages, environ deux minutes chacun.'} Réponds honnêtement : « Je ne sais pas » est une bonne réponse.`}</p>`)
       .replace(/<ol>[\s\S]*<\/ol>/, `<ol>${cles.map((c, i) => `<li><button ${i === n ? `data-go="question:${c}"` : 'disabled'} class="${i < n ? 'ok' : i === n ? 'ici' : ''}"><i>${i + 1}</i><b>${CATS[c].nom}</b>${i < n ? '<span class="tampon">Fait</span>' : `<span>${i === n ? 'À toi' : ''}</span>`}</button></li>`).join('')}</ol>`)
       .replace(/<div class="pied">[\s\S]*$/, `<div class="pied">${n === 6 ? '<button class="u-cta" data-fait="bilan:x">Voir où j’en suis</button>' : `<button class="u-cta" data-go="question:${cles[n]}">Passage ${n + 1} : ${CATS[cles[n]].nom}</button>`}</div>`);
   } }]);
@@ -31,7 +31,7 @@
     id: 'point', nom: 'Le résultat', idee: 'Le niveau par talent, et ce qui a bougé. Le travail (XP) n’y change rien.',
     html: (D, seul) => {
       const b = ETAT.bilans.at(-1), liste = CATS[seul] ? [seul] : cles;
-      return `<div class="u-corps"><h2>Voilà où tu en es</h2><p class="doux">Ton niveau sur ${NIVEAU_MAX} : tu peux encore modifier chaque talent.</p>${liste.map((c) => { const a = mesures(c).at(-2), e = a ? b.n[c] - a.n[c] : 0; return `<button class="l" data-fait="rouvrir:${c}">${pastille(c)}<div><p><b>${CATS[c].nom}</b>${e ? `<em>${e > 0 ? '+' : '−'}${Math.abs(e)}</em>` : ''}</p>${crans(c, b.n[c])}</div><strong>${b.n[c]}</strong><u class="mod">Modifier</u></button>`; }).join('')}</div><div class="pied"><button class="u-cta" data-go="${proposition().utile ? 'depart' : CATS[seul] ? `cat:${seul}` : 'profil'}">Continuer</button></div>`;
+      return `<div class="u-corps"><h2>Voilà où tu en es</h2><p class="doux">Ton niveau sur ${NIVEAU_MAX}${liste.some(CONFIRME.reglable) ? ' : tu peux encore modifier chaque talent' : ''}.</p>${liste.map((c) => { const a = mesures(c).at(-2), e = a ? b.n[c] - a.n[c] : 0; const m = CONFIRME.reglable(c); return `<${m ? `button data-fait="rouvrir:${c}"` : 'div'} class="l">${pastille(c)}<div><p><b>${CATS[c].nom}</b>${e ? `<em>${e > 0 ? '+' : '−'}${Math.abs(e)}</em>` : ''}</p>${crans(c, b.n[c])}</div><strong>${b.n[c]}</strong>${m ? '<u class="mod">Modifier</u></button>' : '</div>'}`; }).join('')}</div><div class="pied"><button class="u-cta" data-go="${enArrivee() ? 'depart' : CATS[seul] ? `cat:${seul}` : 'profil'}">Continuer</button></div>`;
     },
     css: base('point') + CRANS('point') + `.v-point .u-corps{padding:44px 20px 16px}
 .v-point h2{font-size:30px;font-weight:800}

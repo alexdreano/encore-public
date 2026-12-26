@@ -5,7 +5,7 @@ const UI = {
   icone: (n, t) => AIDE.icone(n, t),
   // Logo retenu : E122 « Tête médiator », deux bras levés et un médiator.
   logo: (t = 32) => `<svg width="${t}" height="${t}" viewBox="0 0 100 100" role="img" aria-label="Encore" style="flex:none;border-radius:${Math.round(t * 0.23)}px"><rect width="100" height="100" fill="#2e4a3f"/><path d="M19 24L31 72M81 24L69 72" fill="none" stroke="#f4efe4" stroke-width="11" stroke-linecap="round"/><g transform="translate(50 45) scale(.62) translate(-50 -55)"><path d="M50 82C43 77 28 59 28 45C28 35 38 32 50 32S72 35 72 45C72 59 57 77 50 82Z" fill="#ffb84d"/></g></svg>`,
-  nav: (actif) => `<nav class="u-nav">${[['jour', 'Aujourd’hui'], ['cours', 'Cours'], ['repete', 'Répète'], ['defis', 'Défis'], ['outils', 'Outils']].map(([k, n]) => `<button data-go="${k}" class="${k === actif ? 'on' : ''}">${AIDE.icone(k)}<span>${n}</span></button>`).join('')}</nav>`,
+  nav: (actif) => `<nav class="u-nav">${[['jour', 'Aujourd’hui'], ['cours', 'Tournées'], ['repete', 'Répète'], ['defis', 'Défis'], ['outils', 'Outils']].map(([k, n]) => `<button data-go="${k}" class="${k === actif ? 'on' : ''}">${AIDE.icone(k)}<span>${n}</span></button>`).join('')}</nav>`,
   // tete(titre, {sur, retour:'cours', profil:'C'})
   tete: (titre, { sur = '', retour = '', profil = '' } = {}) => `<header class="u-tete">${retour ? `<button class="u-rond" data-go="${retour}" aria-label="Retour">${AIDE.icone('retour', 20)}</button>` : ''}<div class="u-titres">${sur ? `<small>${sur}</small>` : ''}<h2>${titre}</h2></div>${profil ? `<button class="u-rond" data-go="profil" aria-label="Mon profil">${profil}</button>` : ''}</header>`,
   // n étoiles pleines sur 3

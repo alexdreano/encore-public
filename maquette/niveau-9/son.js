@@ -2,6 +2,9 @@
 const SON = (() => {
   let ctx = null, sortie = null, cache = new Map();
   const VIDE = [40, 45, 50, 55, 59, 64]; // cordes 6 à 1
+  // Trois guitares : tenue de la note, douceur de l'attaque, endroit où l'on pince, puis le corps de l'instrument.
+  const TIMBRES = { folk: [1, 2, 0.17, [['highpass', 75], ['peaking', 115, 3], ['peaking', 230, 3], ['peaking', 2600, 2], ['lowpass', 6500]]], classique: [0.7, 7, 0.3, [['highpass', 75], ['peaking', 110, 5], ['peaking', 240, 4], ['lowpass', 3000]]], electrique: [1.5, 1, 0.12, [['highpass', 90], ['peaking', 700, 4], ['peaking', 2200, 3], ['lowpass', 4600]]] };
+  let timbre = 'folk';
   const hz = (m) => 440 * 2 ** ((m - 69) / 12);
 
   const bruit = (duree) => {
@@ -31,12 +34,13 @@ const SON = (() => {
 
   // Corde pincée (Karplus-Strong), accordée au centième par un retard fractionnaire.
   const corde = (midi) => {
-    if (cache.has(midi)) return cache.get(midi);
+    const cle = timbre + midi, [tenue, doux, ou] = TIMBRES[timbre];
+    if (cache.has(cle)) return cache.get(cle);
     const sr = ctx.sampleRate, f = hz(midi), total = sr / f - 0.5, N = Math.floor(total - 0.1), d = total - N, C = (1 - d) / (1 + d);
-    const T = 4.4 - (midi - 40) * 0.06, perte = 10 ** (-3 / (f * T)), long = Math.ceil(sr * 3.4);
+    const T = (4.4 - (midi - 40) * 0.06) * tenue, perte = 10 ** (-3 / (f * T)), long = Math.ceil(sr * 3.4);
     const brut = Array.from({ length: N }, () => Math.random() * 2 - 1);
-    for (let p = 0; p < 2; p++) for (let i = 0; i < N; i++) brut[i] = 0.5 * (brut[i] + brut[(i + N - 1) % N]);
-    const pince = Math.max(1, Math.round(N * 0.17)), anneau = brut.map((x, i) => x - 0.8 * brut[(i + N - pince) % N]);
+    for (let p = 0; p < doux; p++) for (let i = 0; i < N; i++) brut[i] = 0.5 * (brut[i] + brut[(i + N - 1) % N]);
+    const pince = Math.max(1, Math.round(N * ou)), anneau = brut.map((x, i) => x - 0.8 * brut[(i + N - pince) % N]);
     const moyenne = anneau.reduce((a, b) => a + b, 0) / N;
     const b = ctx.createBuffer(1, long, sr), o = b.getChannelData(0);
     let av = 0, ax = 0, ay = 0, max = 0;
@@ -48,7 +52,7 @@ const SON = (() => {
     }
     const fin = sr * 0.3;
     for (let i = 0; i < long; i++) o[i] *= (0.9 / max) * Math.min(1, (long - i) / fin);
-    cache.set(midi, b);
+    cache.set(cle, b);
     return b;
   };
 
@@ -56,7 +60,7 @@ const SON = (() => {
   const bus = () => {
     const g = ctx.createGain(), gtr = ctx.createGain(); gtr.gain.value = 0.34;
     const f = (type, freq, gain = 0, q = 0.8) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = freq; n.gain.value = gain; n.Q.value = q; return n; };
-    [f('highpass', 75), f('peaking', 115, 3), f('peaking', 230, 3), f('peaking', 2600, 2), f('lowpass', 6500)].reduce((a, n) => a.connect(n), gtr).connect(g);
+    TIMBRES[timbre][3].map((x) => f(...x)).reduce((a, n) => a.connect(n), gtr).connect(g);
     g.connect(sortie);
     return { g, gtr, voix: Array(6).fill(null) };
   };
@@ -151,5 +155,5 @@ const SON = (() => {
   };
   const notes = (liste) => jouer({ ev: liste.map(([c, m, t]) => [t, (b, x) => pincer(b, x, c, m, 1.3)]), total: Math.max(...liste.map((l) => l[2])), levee: 0, queue: 2.5 }, { bpm: 60 });
   const evenements = (ev, total, options) => jouer({ ev: ev.sort((x, y) => x[0] - y[0]), total, levee: options.levee || 0, queue: 1 }, options);
-  return { brancher, reveiller, partition, jouer, stop, accords, notes, evenements, gratter, baguette, basse, bravo, bus, trompette, corde, hz, VIDE, enCours: () => !!courant };
+  return { brancher, reveiller, partition, jouer, stop, accords, notes, evenements, timbre: (t) => { timbre = TIMBRES[t] ? t : 'folk'; }, pincer, gratter, baguette, basse, bravo, bus, trompette, corde, hz, VIDE, enCours: () => !!courant };
 })();

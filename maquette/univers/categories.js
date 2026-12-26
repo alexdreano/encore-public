@@ -30,7 +30,10 @@
   const JOURS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
   const DUREES = { oreille: '4 min', rythme: '4 min', manche: '4 min', theorie: '4 min', accords: '6 min', gammes: '6 min' };
   window.JOURS = JOURS;
-  window.seancesDuJour = () => categoriesDuJour(ETAT.jour, ouvertes()).map((c) => ({ id: c, nom: CATS[c].nom, duree: DUREES[c], detail: '' }));
+  window.seancesDuJour = () => categoriesDuJour(ETAT.jour, ouvertes().filter((c) => !ETAT.sans.includes(c))).map((c) => ({ id: c, nom: CATS[c].nom, duree: DUREES[c], detail: '' }));
+
+  // Réglage « Mon Daily » : les talents qui peuvent tomber (Accords et Gammes après leur premier cours). Il en reste toujours un.
+  window.talentsDuDaily = () => { const l = ouvertes(), n = l.filter((c) => !ETAT.sans.includes(c)).length; return Object.keys(CATS).filter((c) => l.includes(c)).map((c) => { const on = !ETAT.sans.includes(c); return { id: c, nom: CATS[c].nom, duree: DUREES[c], on, seul: on && n === 1 }; }); };
 
   const seance0 = ECRANS.seance[0];
   const THEO = [['Quelle note vient juste après Mi ?', ['Fa', 'Fa dièse', 'Sol']], ['Quelle note est à une case de Si ?', ['Do', 'La', 'Ré']], ['Entre Do et Ré, combien de cases ?', ['Une', 'Deux', 'Trois']]];
@@ -51,20 +54,29 @@
     },
   }]);
   // Un diagramme d'accord : cordes de Mi grave à Mi aigu.
-  const grille = (nom, cases) => `<svg viewBox="0 0 110 140" width="118" height="150" role="img" aria-label="${nom}"><text x="55" y="16" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor">${nom}</text><path d="M15 40H95" stroke="currentColor" stroke-width="4"/>${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M${15 + i * 16} 40V130" stroke="currentColor" stroke-width="1.3" opacity=".6"/>`).join('')}${[1, 2, 3, 4].map((i) => `<path d="M15 ${40 + i * 22.5}H95" stroke="currentColor" stroke-width="1.3" opacity=".6"/>`).join('')}${cases.map((f, i) => (f === 'x' ? `<text x="${15 + i * 16}" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">×</text>` : f ? `<circle cx="${15 + i * 16}" cy="${40 + (f - 0.5) * 22.5}" r="7" fill="var(--accent)"/>` : `<circle cx="${15 + i * 16}" cy="30" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/>`)).join('')}</svg>`;
+  const grille = (nom, cases) => `<svg data-main viewBox="0 0 110 140" width="118" height="150" role="img" aria-label="${nom}"><text x="55" y="16" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor">${nom}</text><path d="M15 40H95" stroke="currentColor" stroke-width="4"/>${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M${15 + i * 16} 40V130" stroke="currentColor" stroke-width="1.3" opacity=".6"/>`).join('')}${[1, 2, 3, 4].map((i) => `<path d="M15 ${40 + i * 22.5}H95" stroke="currentColor" stroke-width="1.3" opacity=".6"/>`).join('')}${cases.map((f, i) => (f === 'x' ? `<text x="${15 + i * 16}" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">×</text>` : f ? `<circle cx="${15 + i * 16}" cy="${40 + (f - 0.5) * 22.5}" r="7" fill="var(--accent)"/>` : `<circle cx="${15 + i * 16}" cy="30" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/>`)).join('')}</svg>`;
 
   /* ---------- Ce que ça rapporte ---------- */
   ECRAN('gain', [{
-    id: 'gain', nom: 'C’est acquis', idee: 'Après chaque exercice : les XP vont dans son talent. Un disque n’apparaît que pour un grand moment.',
+    id: 'gain', nom: 'La fin d’un niveau', idee: 'À la fin d’un niveau, tout arrive d’un coup : les deux objectifs, puis les XP par talent. Un disque n’apparaît que pour un grand moment.',
     html: () => {
       const g = ETAT.gain || { titre: 'C’est acquis', retour: 'cours', lignes: [], trophees: [], tournees: [] };
-      return `<div class="u-corps">${g.trophees.length ? `<div class="tro">${g.trophees.map((t) => `<figure>${disque(t, g.trophees.length > 2 ? 100 : g.trophees.length > 1 || (g.tournees || []).length ? 130 : 190)}<figcaption>${t.nom}</figcaption></figure>`).join('')}</div>` : `<div class="rond">${ico('coche', 54)}</div>`}
+      return `<div class="u-corps">${g.trophees.length ? `<div class="tro">${g.trophees.map((t) => `<figure>${disque(t, g.trophees.length > 2 ? 100 : g.trophees.length > 1 || (g.tournees || []).length ? 130 : 190)}<figcaption>${t.nom}</figcaption></figure>`).join('')}</div>` : g.niveau ? NIVEAU.eclats() : `<div class="rond">${ico('coche', 54)}</div>`}
         <h2>${g.trophees.length ? (g.trophees.length > 1 ? 'De nouveaux disques !' : 'Un nouveau disque !') : g.titre}</h2>${g.trophees.length ? `<p class="t">${g.titre}</p>` : ''}
-        ${g.joues ? `<ol class="joues" aria-label="Ce que tu as joué">${g.joues.map((m) => `<li>${m}</li>`).join('')}</ol>` : ''}${g.lignes.map((l) => `<div class="ligne">${pastille(l.cat)}<div><b>${CATS[l.cat].nom}</b><small>${MESURES.nb(l.apres)} XP en tout</small></div><em>+${l.apres - l.avant} XP</em></div>`).join('') || '<p class="t">Un geste de base : il fait avancer la tournée, sans XP.</p>'}
+        ${g.joues ? `<ol class="joues" aria-label="Ce que tu as joué">${g.joues.map((m) => `<li>${m}</li>`).join('')}</ol>` : ''}${g.niveau ? `<ul class="objs">${tourneeDe(g.niveau.t).niveaux[g.niveau.n - 1].briques.map((b, i) => `<li style="--d:${0.7 + i * 0.25}s"><i>${ico('coche', 16)}</i>${OBJECTIFS[b]}</li>`).join('')}</ul>` : ''}<div class="xps ${g.niveau ? 'tard' : ''}">${g.lignes.map((l) => `<div class="ligne">${pastille(l.cat)}<div><b>${CATS[l.cat].nom}</b><small>${MESURES.nb(l.apres)} XP en tout</small></div><em>+${l.apres - l.avant} XP</em></div>`).join('') || (g.niveau ? '' : '<p class="t">C’est fait.</p>')}</div>
         ${(g.tournees || []).map((t) => `<button class="ouvre" data-go="intro:${t.id}-0"><span class="vue">${DECORS.profil(t.id, { h: 210 })}</span><span class="quoi"><small>Nouvelle tournée</small><b>${t.nom}</b><small>${t.sujet}</small></span></button>`).join('')}</div>
-        <div class="pied"><button class="u-cta" data-go="${(g.awards || []).length ? `award:${g.awards[0]}|${g.awards.slice(1).reduce((r, a) => `award~${a}`, g.retour.replace(':', '~'))}` : g.retour}">Continuer</button></div>`;
+        <div class="pied"><button class="u-cta" data-go="${(g.awards || []).length ? `award:${g.awards[0]}|${g.awards.slice(1).reduce((r, a) => `award~${a}`, g.retour.replace(':', '~'))}` : g.retour}">${g.niveau ? 'Reprendre la route' : 'Continuer'}</button></div>`;
     },
     css: base('gain') + `.v-gain .u-corps{padding:36px 24px 16px;text-align:center}
+.v-gain .ecl{width:220px;height:220px;margin-top:-14px}
+.v-gain .ecl+h2{margin-top:0}
+.v-gain .objs{margin:18px 0 0;padding:0;list-style:none;text-align:left}
+.v-gain .objs li{display:flex;align-items:center;gap:12px;padding:7px 0;font-size:17px;font-weight:700;line-height:1.25;animation:gain-monte .4s var(--d) ease-out backwards}
+.v-gain .objs i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent2);color:#fff}
+.v-gain .tard{margin-top:12px;border-top:1px solid var(--ligne);animation:gain-monte .4s 1.3s ease-out backwards}
+.v-gain .tard:empty{border:0}
+.v-gain .tard .ligne{margin-top:14px}
+.v-gain .tard .ligne em{animation-delay:1.45s}
 .v-gain .rond{display:grid;place-items:center;width:112px;height:112px;margin:24px auto 0;border-radius:50%;background:var(--accent2);color:#fff}
 .v-gain h2{font-size:30px;font-weight:800;margin-top:22px}
 .v-gain .t{margin-top:6px;font-size:16px;color:var(--doux)}
@@ -88,7 +100,7 @@
 .v-gain .ouvre b{font:800 20px var(--titre)}
 .v-gain .ouvre small{font-size:13px;font-weight:700;color:var(--doux)}
 .v-gain .pied{flex:none;padding:10px 16px 22px}
-@media (prefers-reduced-motion:reduce){.v-gain .ligne em{animation:none}}`,
+@media (prefers-reduced-motion:reduce){.v-gain *{animation:none!important}}`,
   }]);
 
   /* ---------- Un talent ---------- */

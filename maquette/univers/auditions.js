@@ -53,12 +53,11 @@
       const { t, a, cats, k } = lire(p), x = ETAT.auditions[k], d = ETAT.depart[t.id] || {}, avant = cats.some((c) => d[c]) && d;
       const mieux = avant && cats.some((c) => !avant[c] || x.n[c] > avant[c]);
       return `<div class="u-corps haut"><div class="chose">${objet(k, 116)}</div><p class="qui">${a.qui}</p><p class="bulle">${avant && !mieux ? 'Pareil qu’au départ, d’après tes réponses. Mais tu as fait toute la route, et ça, je l’ai vu. Monte sur scène.' : a.apres}</p>
-        <h3>${avant ? 'Le chemin parcouru' : 'Où tu en es'}</h3>${cats.map((c) => `<button class="l" data-fait="rouvrir:${c}-${k}" aria-label="${CATS[c].nom} : ajuster">${MESURES.pastille(c)}<div><b>${CATS[c].nom}</b>${avant && avant[c] ? `<span class="av"><small>Au départ</small>${MESURES.crans(c, avant[c])}<em>${avant[c]}</em></span>` : ''}<span class="ap">${avant ? '<small>Maintenant</small>' : ''}${MESURES.crans(c, x.n[c])}<em>${x.n[c]}</em></span></div></button>`).join('')}<p class="aj">Pas d’accord ? Touche un talent pour l’ajuster.</p></div>
+        <h3>${avant ? 'Le chemin parcouru' : 'Où tu en es'}</h3>${cats.map((c) => `<div class="l">${MESURES.pastille(c)}<div><b>${CATS[c].nom}</b>${avant && avant[c] ? `<span class="av"><small>Au départ</small>${MESURES.crans(c, avant[c])}<em>${avant[c]}</em></span>` : ''}<span class="ap">${avant ? '<small>Maintenant</small>' : ''}${MESURES.crans(c, x.n[c])}<em>${x.n[c]}</em></span></div></div>`).join('')}</div>
         <div class="pied"><button class="u-cta" data-go="scene:${t.concerts.at(-1).id}">En scène</button></div>`;
     },
     css: base('verdict') + MESURES.CRANS('verdict') + `.v-verdict .haut{padding-top:26px}
 .v-verdict h3{margin:22px 0 4px;font-size:20px;font-weight:800}
-.v-verdict .aj{margin-top:10px;text-align:center;font-size:14px;color:var(--doux)}
 .v-verdict .l{display:flex;width:100%;text-align:left;align-items:center;gap:14px;padding:11px 0;border-top:1px solid var(--ligne)}
 .v-verdict .l>div{flex:1}
 .v-verdict .l b{display:block;font:800 16px var(--titre)}

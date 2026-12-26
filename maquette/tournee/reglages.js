@@ -60,24 +60,46 @@
 .v-recompense .lien{min-height:44px;text-align:center;font-weight:700;color:#c9c2e0}`,
   }]);
 
-  const REGLAGES = {
-    son: ['Son de la guitare', 'La guitare que tu entends dans les leçons et les dictionnaires.', [['Folk', 'Cordes métal', 1], ['Classique', 'Cordes nylon'], ['Électrique claire', 'Sans effet']]],
-    theme: ['Thème', 'L’allure de l’application.', [['Plein jour', 'Clair', 1], ['Soir de concert', 'Sombre'], ['Affiche', 'Papier imprimé'], ['Comme le téléphone', 'Automatique']]],
-    notes: ['Notes', 'La façon d’écrire les notes.', [['Do Ré Mi', 'La corde grave est un Mi', 1], ['C D E', 'La corde grave est un E']]],
+  // Les choix de la personne. Par défaut : le thème du téléphone, les notes en lettres, une guitare folk.
+  window.PREF = { theme: 'auto', notes: 'abc', son: 'folk', main: 'droite' };
+  const REGLAGES = window.REGLAGES = {
+    son: ['Son de la guitare', 'La guitare que tu entends partout.', [['folk', 'Folk', 'Cordes en métal'], ['classique', 'Classique', 'Cordes en nylon'], ['electrique', 'Électrique', 'Son clair']]],
+    theme: ['Thème', 'L’allure de l’application.', [['auto', 'Automatique', 'Comme ton téléphone'], ['clair', 'Clair', ''], ['sombre', 'Sombre', '']]],
+    notes: ['Notes', 'La façon d’écrire les notes.', [['abc', 'A B C', 'La corde grave est un E'], ['do', 'Do Ré Mi', 'La corde grave est un Mi']]],
+    main: ['Main qui gratte', 'Les dessins d’accords et de manche suivent ta guitare.', [['droite', 'La droite', 'Comme la plupart des guitares'], ['gauche', 'La gauche', 'Tous les dessins sont retournés']]],
   };
+  const choisi = (k) => REGLAGES[k][2].find(([id]) => id === PREF[k])[1];
+  window.PREF_NOM = choisi;
+
+  // À l'arrivée, juste avant l'audition : tout est déjà choisi, un seul bouton suffit.
+  ECRAN('reglages', [{
+    id: 'reglages', nom: 'Tes réglages', idee: 'Après le nom de scène, avant l’audition. Tout est déjà choisi. Toucher une guitare la fait entendre.',
+    html: () => `${UI.tete('Tes réglages', { retour: 'prenom:rempli', sur: 'Avant l’audition' })}<div class="u-corps">
+      ${[['notes', 'Comment écris-tu les notes ?'], ['son', 'Quelle guitare veux-tu entendre ?'], ['theme', 'Quel thème ?'], ['main', 'De quelle main grattes-tu ?']].map(([k, q]) => `<h3>${q}</h3><div class="trois n${REGLAGES[k][2].length}" role="group" aria-label="${REGLAGES[k][0]}">${REGLAGES[k][2].map(([id, n]) => `<button class="${PREF[k] === id ? 'on' : ''}" aria-pressed="${PREF[k] === id}" data-fait="pref:${k}|${id}">${n}</button>`).join('')}</div>`).join('')}
+      <p class="doux">Tu pourras tout changer dans ton profil.</p></div><div class="pied"><button class="u-cta" data-go="coulisses">Continuer</button></div>`,
+    css: base('reglages') + `.v-reglages .u-corps{padding:6px 20px 18px}
+.v-reglages h3{margin:22px 0 10px;font-size:20px;font-weight:800}
+.v-reglages .trois{display:grid;grid-template-columns:1.25fr 1fr 1.1fr;gap:8px}
+.v-reglages .n2{grid-template-columns:1fr 1fr}
+.v-reglages .trois button{min-height:60px;padding:4px;text-align:center;font-size:15px;font-weight:800;border-radius:16px;border:2px solid var(--ligne);background:var(--carte)}
+.v-reglages .n2 button{font-size:19px}
+.v-reglages .trois .on{border-color:var(--accent);background:var(--accent);color:var(--sur-accent)}
+.v-reglages .doux{margin-top:20px;font-size:15px}
+.v-reglages .pied{border:0}`,
+  }]);
   ECRAN('reglage', [{
     id: 'reglage', nom: 'Un réglage',
     idee: 'Chaque réglage a son écran, simple, ouvert depuis le profil.',
-    etats: [['seances', 'Mes séances'], ['son', 'Son'], ['theme', 'Thème'], ['notes', 'Notes'], ['compte', 'Mon compte']],
+    etats: [['seances', 'Mon Daily'], ['son', 'Son'], ['theme', 'Thème'], ['notes', 'Notes'], ['main', 'Main qui gratte'], ['compte', 'Mon compte']],
     html: (D, e = 'seances') => {
-      if (e === 'seances') return `${UI.tete('Mes séances', { retour: 'profil' })}<div class="u-corps"><p class="doux">Choisis les exercices de ton Daily et la durée de chacun.</p>
-        <div class="liste">${D.seances.map((s) => `<button class="on" aria-pressed="true"><span>${s.nom}<small>${s.duree}</small></span><i class="inter"></i></button>`).join('')}</div>
-        <div class="liste"><button><span>J’ai ma guitare<small>Sinon, seulement oreille et théorie</small></span><span>Oui</span></button><button><span>Rappel du soir<small>Une notification, une seule</small></span><span>19 h</span></button></div></div>`;
+      if (e === 'seances') return `${UI.tete('Mon Daily', { retour: 'profil' })}<div class="u-corps"><p class="doux">Choisis les talents que ton Daily peut te proposer.</p>
+        <div class="liste">${(D.talents || D.seances.map((s) => ({ ...s, on: true }))).map((s) => `<button class="${s.on ? 'on' : ''}" aria-pressed="${!!s.on}" data-fait="daily:${s.id}"${s.seul ? ' disabled' : ''}><span>${s.nom}<small>${s.duree}</small></span><i class="inter"></i></button>`).join('')}</div>
+        <div class="liste"><button><span>Rappel du soir<small>Une notification, une seule</small></span><span>19 h</span></button></div></div>`;
       if (e === 'compte') return `${UI.tete('Mon compte', { retour: 'profil' })}<div class="u-corps">
         <div class="liste"><button><span>Nom de scène</span><span>${D.prenom}</span></button><button><span>E-mail</span><span>${D.email}</span></button></div>
         <div class="liste"><button data-go="bienvenue"><span>Se déconnecter</span><span></span></button><button><span>Exporter mes données</span><span></span></button><button class="danger"><span>Supprimer mon compte<small>Ta route et tes disques seront effacés</small></span><span></span></button></div></div>`;
       const [titre, aide, choix] = REGLAGES[e];
-      return `${UI.tete(titre, { retour: 'profil' })}<div class="u-corps"><p class="doux">${aide}</p><div class="liste">${choix.map(([n, d, on]) => `<button class="${on ? 'on' : ''}" aria-pressed="${!!on}"><span>${n}<small>${d}</small></span><i class="choix"></i></button>`).join('')}</div></div>`;
+      return `${UI.tete(titre, { retour: 'profil' })}<div class="u-corps"><p class="doux">${aide}</p><div class="liste">${choix.map(([id, n, d, on = PREF[e] === id]) => `<button class="${on ? 'on' : ''}" aria-pressed="${on}" data-fait="pref:${e}|${id}"><span>${n}${d ? `<small>${d}</small>` : ''}</span><i class="choix"></i></button>`).join('')}</div></div>`;
     },
     css: base('reglage') + `.v-reglage .danger{color:var(--accent)}`,
   }]);

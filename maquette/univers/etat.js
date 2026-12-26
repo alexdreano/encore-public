@@ -29,11 +29,11 @@ const BILANS = {
 BILANS.tout = [...BILANS.tresloin, ['8 juin', 'gratte-fin', NOTES(9, 0, 0, 0, 9, 8)], ['14 déc.', 'piste-fin', NOTES(10, 10, 10, 10, 10, 10), 'piste-debut']];
 BILANS.enfer = BILANS.tout;
 const DEPUIS = [120, 20, 40, 90, 50, 30];
-const ETAT = { profil: 'route', faits: new Set(), bonus: {}, jour: 0, faites: new Set(), awards: new Set(), jours: 0, gain: null, bilans: [], auditions: {}, depart: {}, xpBilan: {}, base: {}, choix: {} };
+const ETAT = { profil: 'route', faits: new Set(), bonus: {}, jour: 0, faites: new Set(), awards: new Set(), jours: 0, gain: null, bilans: [], auditions: {}, depart: {}, xpBilan: {}, base: {}, sans: [], lus: new Set(), passes: new Set(), vuRoute: {} };
 const charger = (p) => {
   const x = PROFILS[p];
-  Object.assign(ETAT, { profil: p, faits: new Set(), bonus: { ...x.bonus }, faites: new Set(), gain: null, base: {}, choix: {}, brouillon: null });
-  for (const [t, n] of Object.entries(x.finis)) for (let i = 1; i <= n; i++) exosDe(t, i).forEach((e) => acquerir(e.cle));
+  Object.assign(ETAT, { profil: p, faits: new Set(), bonus: { ...x.bonus }, faites: new Set(), gain: null, base: {}, sans: [], lus: new Set(), passes: new Set(), vuRoute: {}, exo: null, parti: false, note: '', brouillon: null });
+  for (const [t, n] of Object.entries(x.finis)) for (let i = 1; i <= n; i++) exosDe(t, i).forEach((e) => { acquerir(e.cle); ETAT.lus.add(e.brique); });
   x.concerts.forEach((c) => ETAT.faits.add('c-' + c)); Object.keys(x.finis).forEach((i) => ETAT.faits.add('i-' + i));
   const cs = Object.keys(CATS); ETAT.bilans = []; ETAT.auditions = {}; ETAT.depart = {}; ETAT.awards = new Set(); ETAT.jours = { debut: 0, concert: 34, route: 48, loin: 210, tresloin: 371, tout: 1240, enfer: 1320 }[p]; ETAT.festivals = p === 'tout' || p === 'enfer';
   BILANS[p].forEach(([date, quoi, n, aussi]) => { ETAT.bilans.push({ date, n }); [quoi, aussi].forEach((q) => { const [t, x] = (q || '').split('-'); if (x === 'debut') ETAT.depart[t] = Object.fromEntries(Object.keys(CATS).map((c) => [c, niveauDe(c)])); if (x === 'fin') ETAT.auditions[q] = { n }; }); });
@@ -43,10 +43,15 @@ const charger = (p) => {
 const acquisIci = (t, n) => exosDe(t, n).every((e) => ETAT.faits.has(e.cle));
 const su = (cle) => ETAT.faits.has(cle) || connu(cle), concertPasse = (id) => ETAT.faits.has('c-' + id) || concertConnu(id);
 const niveauFini = (t, n) => exosDe(t, n).every((e) => su(e.cle));
+// Un exercice passé pour l'instant n'arrête pas la route : seul le concert demande que tout soit réussi.
+const franchi = (t, n) => exosDe(t, n).every((e) => su(e.cle) || ETAT.passes.has(e.cle));
+const manquants = (id, n) => Array.from({ length: n }, (_, i) => i + 1).filter((k) => !niveauFini(id, k));
+// Les XP des exercices arrivent d'un coup, quand leur niveau est terminé.
+const rendu = (t, n) => acquisIci(t, n) || (niveauFini(t, n) && !niveauConnu(t, n));
 const avancement = (id) => {
   const t = tourneeDe(id), total = t.niveaux.length;
   let n = 0;
-  while (n < total && niveauFini(id, n + 1)) n++;
+  while (n < total && franchi(id, n + 1)) n++;
   const attend = t.concerts.find((c) => c.apres <= n && !concertPasse(c.id)); // un concert à jouer bloque la suite
   return { n, total, attend, fini: n === total && !attend, courant: attend || n === total ? 0 : n + 1, commence: ETAT.faits.has('i-' + id) || acquisIci(id, 1) };
 };
@@ -57,7 +62,7 @@ const visible = (t) => !t.cachee || ouverte(t);
 const cle = (t) => { const o = t.ouvre.filter((x) => (x.c ? !concertPasse(x.c) : !avancement(x.t).fini)); return o[0].c ? `S’ouvre après le concert « ${tourneeDe(o[0].t).concerts.find((c) => c.id === o[0].c).nom} »` : `S’ouvre à la fin de ${o.map((x) => `« ${tourneeDe(x.t).nom} »`).join(' et ')}`; };
 const xpDe = (cat) => {
   let xp = ETAT.bonus[cat] || 0; const vus = new Set();
-  TOURNEES.forEach((t) => { t.niveaux.forEach((_, i) => exosDe(t.id, i + 1).forEach((e) => { const k = e.brique + e.cle.slice(-1); if (e.cat === cat && ETAT.faits.has(e.cle) && !vus.has(k)) { vus.add(k); xp += BAREME.cours; } })); t.concerts.forEach((c) => { if (c.cats.includes(cat) && ETAT.faits.has('c-' + c.id)) xp += BAREME.concert / c.cats.length; }); });
+  TOURNEES.forEach((t) => { t.niveaux.forEach((_, i) => exosDe(t.id, i + 1).forEach((e) => { const k = e.brique + e.cle.slice(-1); if (e.cat === cat && ETAT.faits.has(e.cle) && !vus.has(k) && rendu(t.id, i + 1)) { vus.add(k); xp += BAREME.cours; } })); t.concerts.forEach((c) => { if (c.cats.includes(cat) && ETAT.faits.has('c-' + c.id)) xp += BAREME.concert / c.cats.length; }); });
   return xp;
 };
 const mesures = (cat) => ETAT.bilans.filter((b) => b.n[cat]);
@@ -67,7 +72,7 @@ const mesurer = (n, q = n) => { ETAT.bilans.push({ date: 'Aujourd’hui', n, hau
 const corriger = (c, n, q) => { const b = mesures(c).at(-1); b.n[c] = n; b.hausse = [...(b.hausse || []).filter((x) => x !== c), ...(n > q ? [c] : [])]; };
 const hausse = (cat) => ((mesures(cat).at(-1) || {}).hausse || []).includes(cat);
 // L'audition qui attend : seulement avant le dernier concert.
-const auditionDue = (id) => { const av = avancement(id); return av.n === av.total && av.attend && !ETAT.auditions[id + '-fin'] ? 'fin' : ''; };
+const auditionDue = (id) => { const av = avancement(id); return av.n === av.total && av.attend && !manquants(id, av.n).length && !ETAT.auditions[id + '-fin'] ? 'fin' : ''; };
 // Au départ d'une tournée, on ne demande rien : on retient le niveau déjà connu, pour montrer le progrès à la fin.
 const partir = (id) => { ETAT.faits.add('i-' + id); if (!ETAT.depart[id]) ETAT.depart[id] = Object.fromEntries(Object.keys(CATS).map((c) => [c, niveauDe(c)])); };
 const tropheesDe = (cat) => [

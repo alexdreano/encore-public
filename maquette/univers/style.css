@@ -47,3 +47,7 @@ main{display:flex;flex-direction:column;min-width:0;height:100vh}
 .long .u-corps{overflow:visible}
 :focus-visible{outline:3px solid #2f6fd0;outline-offset:2px}
 @media (max-width:640px){body{display:flex;flex-direction:column;height:auto}main{height:auto;order:-1}#guide{height:auto}#guide{border:0;border-bottom:1px solid var(--t);padding:12px}#guide p{display:none}#guide h2{margin:10px 0 4px}#scene{padding:12px 0}}
+
+/* Main gauche : manches et accords en miroir, sans retourner les chiffres ni les noms. */
+.gaucher svg[data-main]{transform:scaleX(-1)}
+.gaucher svg[data-main] text{transform-box:fill-box;transform-origin:center;transform:scaleX(-1)}

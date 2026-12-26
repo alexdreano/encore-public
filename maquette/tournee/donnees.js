@@ -302,7 +302,7 @@ var DONNEES = {
    "Folk"
   ],
   [
-   "Mes séances",
+   "Mon Daily",
    "Ce qu’on te propose chaque jour"
   ],
   [
@@ -312,6 +312,10 @@ var DONNEES = {
   [
    "Notes",
    "Do Ré Mi"
+  ],
+  [
+   "Main qui gratte",
+   "La droite"
   ],
   [
    "Tout débloquer",

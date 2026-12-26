@@ -14,7 +14,7 @@ ${v} .pied{flex:none;padding:10px 16px 16px}
   // Manche vertical : corde 6 à gauche, cases 0 à 5. Les Do : corde 5 case 3, corde 3 case 5, corde 2 case 1.
   const manche = () => {
     const x = (corde) => 30 + (6 - corde) * 57, y = (f) => (f === 0 ? 40 : 40 + f * 56);
-    let s = `<svg viewBox="0 0 343 378" width="100%" role="img" aria-label="Manche, cordes à vide et cases 1 à 5. Deux Do trouvés sur trois.">`;
+    let s = `<svg data-main viewBox="0 0 343 378" width="100%" role="img" aria-label="Manche, cordes à vide et cases 1 à 5. Deux Do trouvés sur trois.">`;
     s += `<rect x="6" y="66" width="331" height="306" rx="6" fill="#5a3a28"/><rect x="6" y="62" width="331" height="7" fill="#f4ead2"/>`;
     s += suite(5, (i) => `<path d="M6 ${124 + i * 56}H337" stroke="#cbb995" stroke-width="2.5"/>`);
     s += `<circle cx="171.5" cy="208" r="7" fill="#f4ead2" opacity=".4"/><circle cx="171.5" cy="320" r="7" fill="#f4ead2" opacity=".4"/>`;
@@ -165,6 +165,7 @@ ${v} .pied{flex:none;padding:10px 16px 16px}
   const ETATS_Q = [['question', 'La question'], ['juste', 'Bonne réponse'], ['faux', 'Mauvaise réponse']];
   const etoile4 = (x, y, r, f) => `<path d="M${x} ${y - r}L${x + r / 3} ${y - r / 3}L${x + r} ${y}L${x + r / 3} ${y + r / 3}L${x} ${y + r}L${x - r / 3} ${y + r / 3}L${x - r} ${y}L${x - r / 3} ${y - r / 3}z" fill="${f}"/>`;
   const scene = (s, fond) => `<svg viewBox="0 0 343 150" width="100%" aria-hidden="true"><rect width="343" height="150" fill="${fond}"/>${s}</svg>`;
+  const miroir = (...a) => scene(...a).replace('<svg ', '<svg data-main ');
 
   const FESTIVALS = [
     {
@@ -198,7 +199,7 @@ ${v} .pied{flex:none;padding:10px 16px 16px}
       police: 'Copperplate,"Palatino Linotype",Georgia,serif', fond: '#33162f', papier: '#48203a', encre: '#fff0c2', accent: '#f6a04d', sur: '#2a1030', bord: '#a8432f', rayon: '26px',
       question: 'Corde de Mi grave, case 5 : quelle note ?', reponses: ['Sol', 'La', 'Si', 'Ré'], bonne: 1, choisie: 0,
       pourquoi: 'Depuis Mi : Fa (1), Fa♯ (2), Sol (3), Sol♯ (4), La (5).',
-      image: () => scene(`<circle cx="171" cy="40" r="26" fill="#ffd27a"/><path d="M0 70V44h34l10 18h30l12 8zM343 70V34h-40l-8 16h-26l-12 20z" fill="#7c2a50"/><rect y="70" width="343" height="80" fill="#d9643a"/>
+      image: () => miroir(`<circle cx="171" cy="40" r="26" fill="#ffd27a"/><path d="M0 70V44h34l10 18h30l12 8zM343 70V34h-40l-8 16h-26l-12 20z" fill="#7c2a50"/><rect y="70" width="343" height="80" fill="#d9643a"/>
         <rect x="14" y="80" width="315" height="62" fill="#4a2030"/>${suite(6, (i) => `<path d="M14 ${85 + i * 10.5}H329" stroke="#ffe9bd" stroke-width="${1 + i * 0.3}"/>`)}
         <rect x="14" y="80" width="6" height="62" fill="#fff0c2"/>${suite(5, (i) => `<path d="M${80 + i * 60} 80V142" stroke="#f4d9a8" stroke-width="3"/><text x="${50 + i * 60}" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#fff0c2">${i + 1}</text>`)}
         <circle cx="290" cy="137" r="10" fill="#2ff3e0" stroke="#2a1030" stroke-width="3"/>`, '#b83b5e'),

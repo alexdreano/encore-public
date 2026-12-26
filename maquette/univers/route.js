@@ -88,7 +88,7 @@
         const etat = it.k <= av.n ? 'fait' : it.k === av.courant ? 'courant' : 'avenir', c = etat === 'courant', r = c ? 34 : 28, x = it.g ? GAUCHE : DROITE, l = Math.min(225, largeur(it.n.nom, c ? 9 : 8.2));
         pts.push([x, cy]); reserves.push([x - r - 4, cy - r - 4, 2 * r + 8, 2 * r + 8], [it.g ? x + 48 : x - 48 - l, cy - (c ? 29 : 18), l, c ? 58 : 36]);
         if (c) { ici = pts.length - 1; seuil = cy - 50; }
-        html.push(`<button class="noeud ${etat}" data-go="niv:${id}-${it.k}" ${c ? 'data-ici' : ''} aria-label="Niveau ${it.k}, ${it.n.nom}" style="left:${x - r}px;top:${cy - r}px">${etat === 'fait' ? ico('coche', 26) : it.k}</button><button class="nom ${etat} ${it.g ? 'd' : 'g'}" data-go="niv:${id}-${it.k}" style="top:${cy - 28}px;left:${it.g ? x + 48 : x - 48 - 225}px"><span>${c ? '<small>Tu es ici</small>' : ''}<b>${it.n.nom}</b></span></button>`);
+        html.push(`<button class="noeud ${etat}" data-go="niv:${id}-${it.k}" ${c ? 'data-ici' : ''} aria-label="Niveau ${it.k}, ${it.n.nom}" style="left:${x - r}px;top:${cy - r}px">${etat === 'fait' ? ico('coche', 26) : it.k}</button><button class="nom ${etat} ${it.g ? 'd' : 'g'}" data-go="niv:${id}-${it.k}" style="top:${cy - 28}px;left:${it.g ? x + 48 : x - 48 - 225}px"><span>${c ? '<small>Tu es ici</small>' : ''}<b>${it.n.nom}</b>${etat === 'fait' && !niveauFini(id, it.k) ? '<small>À finir</small>' : ''}</span></button>`);
       } else if (it.t === 'concert') {
         const c = it.c, x = it.g ? GAUCHE : DROITE, l = Math.max(132, largeur(c.nom)), tl = 62 + l, joue = ETAT.faits.has('c-' + c.id);
         pts.push([x, cy]); reserves.push([x - 62, cy - 50, 124, 100], [it.g ? x + 60 : x - 60 - l, cy - 28, l, 56]);
@@ -122,7 +122,7 @@
   const base = (v) => `.v-${v}{display:flex;flex-direction:column;overflow:hidden;position:relative}\n`;
   const JAUGE = (v) => `.v-${v} .jauge{display:flex;align-items:center;gap:10px}.v-${v} .jauge i{flex:1;height:9px;border-radius:9px;background:var(--fond2);overflow:hidden}.v-${v} .jauge u{display:block;height:100%;border-radius:9px}.v-${v} .jauge b{font:800 17px var(--titre);font-variant-numeric:tabular-nums}.v-${v} .jauge b small{font-size:13px;font-weight:700;color:var(--doux)}\n`;
 
-  /* ---------- Cours : la liste des tournées ---------- */
+  /* ---------- Tournées : la liste (écran « cours », identifiant gardé) ---------- */
   ECRANS.cours = [];
   ECRAN('cours', [{
     id: 'cours', nom: 'Les tournées', idee: 'Toujours dans le même ordre. Seules les tournées en cours sont montrées. Celles qui sont fermées ou terminées sont repliées en bas.',
@@ -134,10 +134,14 @@
         <span class="vue">${profil(x.t.id, { h: 210 })}</span><span class="bas"><span class="noms"><b>${x.t.nom}</b><small>${x.t.sujet}</small></span>${ouverte(x.t) ? jauge(x.av, x.av.fini ? 'var(--doux)' : UNIVERS[x.t.id].barre || UNIVERS[x.t.id].accent) : ''}<span class="mot">${!ouverte(x.t) ? ico('cadenas', 16) : x.av.fini ? ico('coche', 16) : ''}${mot(x)}</span></span></button>`;
       // Repliés de base : ce qui n'est pas encore ouvert, puis ce qui est fini.
       const pli = (icone, nom, liste) => (liste.length ? `<details class="pli"><summary>${ico(icone, 20)}<b>${nom}</b><em>${liste.length}</em><span class="fl">${ico('suite', 18)}</span></summary>${liste.map(carte).join('')}</details>` : '');
-      return `${UI.tete('En tournée', { profil: D.prenom[0] })}<div class="u-corps">${enCours.map(carte).join('') || '<p class="tout">Toutes tes tournées sont terminées. Tu peux y retourner quand tu veux.</p>'}
+      // Première visite après l'audition : dire pourquoi des choses sont déjà terminées.
+      const note = ETAT.note === 'ouverte' && l.some((x) => x.av.n) ? `<p class="note"><b>Tu as déjà de l’avance</b>${finies.length === 1 ? `Vu ton niveau, « ${finies[0].t.nom} » est déjà terminée. Tu peux la parcourir quand même.` : `Vu ton niveau, ${finies.length ? 'certaines tournées sont déjà terminées' : 'des niveaux sont déjà terminés'}. Tu peux les parcourir quand même.`}</p>` : '';
+      return `${UI.tete('Tournées', { profil: D.prenom[0] })}<div class="u-corps">${note}${enCours.map(carte).join('') || '<p class="tout">Toutes tes tournées sont terminées. Tu peux y retourner quand tu veux.</p>'}
         ${pli('cadenas', 'Pas encore disponibles', fermees)}${pli('coche', 'Terminées', finies)}</div>${UI.nav('cours')}`;
     },
     css: base('cours') + JAUGE('cours') + `.v-cours .u-corps{padding:2px 16px 18px}
+.v-cours .note{margin-bottom:14px;padding:13px 15px;border-radius:var(--rayon);background:var(--fond2);font-size:15px;line-height:1.4}
+.v-cours .note b{display:block;margin-bottom:2px;font:800 17px var(--titre)}
 .v-cours .tour{display:block;width:100%;margin-bottom:14px;border-radius:var(--rayon);overflow:hidden;background:var(--carte);box-shadow:0 0 0 1px var(--ligne),0 6px 16px #0000001c}
 .v-cours .vue{display:block;height:138px;overflow:hidden;display:flex;align-items:flex-end}
 .v-cours .vue svg{width:100%;flex:none}
@@ -257,39 +261,10 @@
 .v-route .voile::after{content:'';position:absolute;inset:0;background:linear-gradient(var(--brume) 4%,color-mix(in srgb,var(--brume) 50%,transparent) 35%,transparent 70%)}
 .v-route .ro-clin{animation:ro-clin 2.4s ease-in-out infinite}
 @keyframes ro-clin{50%{opacity:.2}}
+.v-route .arrive{position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;border:4px solid var(--or);pointer-events:none;animation:ro-arrive .9s ease-out both}
+@keyframes ro-arrive{from{transform:scale(.7);opacity:1}to{transform:scale(1.25);opacity:0}}
 @media (prefers-reduced-motion:reduce){.v-route .ro-clin{animation:none}}
 ` + ILLUSTRE.CSS,
-  }]);
-
-  /* ---------- Un niveau : deux cours, quatre exercices, chacun dans son talent ---------- */
-  ECRAN('niv', [{
-    id: 'niv', nom: 'Un niveau', idee: 'Deux cours, deux exercices chacun. Chaque exercice dit dans quel talent il compte.',
-    style: (p) => teinte(p.split('-')[0]),
-    html: (D, p) => {
-      const [id, k] = p.split('-'), t = tourneeDe(id), n = t.niveaux[k - 1], ex = exosDe(id, +k), reste = ex.filter((e) => !su(e.cle));
-      return `${UI.tete(n.nom, { sur: `${t.nom} · niveau ${k} sur ${t.niveaux.length}`, retour: `route:${id}` })}<div class="u-corps">${n.briques.map((b, i) => `<section>${AIDES[b] ? `<button class="lecon" data-go="lecon:${b}|${p}">${ico('cours', 20)}<b>${BRIQUES[b][0]}</b>${ico('suite', 18)}</button>` : `<p class="lecon">${ico('cours', 20)}<b>${BRIQUES[b][0]}</b></p>`}${ex.filter((e) => e.i === i).map((e) => { const ok = ETAT.faits.has(e.cle), deja = !ok && su(e.cle); return `<button class="ex ${ok ? 'ok' : deja ? 'deja' : ''}" data-fait="exo:${e.cle}"><i>${ok || deja ? ico('coche', 18) : ''}</i><span>${e.nom}${deja ? '<small>Déjà connu</small>' : ''}</span>${catExo(e.cat)}</button>`; }).join('')}</section>`).join('')}
-        ${p === 'feu-11' ? `<a class="vrai" href="../niveau-9/index.html" target="_blank" rel="noopener">Essayer ce niveau pour de vrai</a>` : ''}</div>
-        <div class="pied">${reste.length ? `<button class="u-cta" data-fait="exo:${reste[0].cle}">${reste.length === ex.length ? 'Commencer' : 'Continuer'}</button><button class="triche" data-fait="niv:${p}">Maquette : tout réussir</button>` : `<button class="u-cta" data-go="route:${id}">Reprendre la route</button>`}</div>`;
-    },
-    css: base('niv') + `.v-niv .u-corps{padding:4px 16px 16px}
-.v-niv .u-tete h2{font-size:22px}
-.v-niv section{margin-bottom:14px;padding:4px 14px;background:var(--carte);border:1px solid var(--ligne);border-radius:var(--rayon)}
-.v-niv .lecon{display:flex;align-items:center;gap:10px;min-height:52px}
-.v-niv .lecon svg{flex:none;color:var(--doux)}
-.v-niv button.lecon{width:100%;text-align:left}
-.v-niv button.lecon b{flex:1}
-.v-niv .lecon b{font:800 17px/1.2 var(--titre)}
-.v-niv .ex{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;border-top:1px solid var(--ligne);font-size:15px;font-weight:600}
-.v-niv .ex i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--ligne)}
-.v-niv .ex.ok i{background:var(--accent2);border-color:var(--accent2);color:#fff}
-.v-niv .ex.deja i{border-color:var(--accent2);color:var(--accent2)}
-.v-niv .ex small{display:block;font-size:13px;font-weight:600;color:var(--doux)}
-.v-niv .ex>span{flex:1;min-width:0;line-height:1.25}
-.v-niv .cat{flex:none;font-style:normal;font-size:12px;font-weight:800;color:#fff;padding:3px 9px;border-radius:999px}
-.v-niv .cat.rien{background:none;color:var(--doux);padding:0;font-weight:600}
-.v-niv .vrai{display:grid;place-items:center;min-height:48px;border-radius:999px;border:2px solid var(--encre);color:var(--encre);font-weight:800;text-decoration:none}
-.v-niv .pied{flex:none;padding:10px 16px 16px}
-.v-niv .triche{display:block;width:100%;min-height:40px;text-align:center;font-size:13px;font-weight:600;color:var(--doux)}`,
   }]);
 
   /* ---------- Un concert ---------- */
@@ -297,10 +272,10 @@
     id: 'scene', nom: 'Un concert', idee: 'Le concert demande que tout soit acquis depuis le précédent. Il ouvre la suite de la route.',
     style: (p) => teinte(TOURNEES.find((t) => t.concerts.some((c) => c.id === p)).id),
     html: (D, p) => {
-      const t = TOURNEES.find((x) => x.concerts.some((c) => c.id === p)), c = t.concerts.find((x) => x.id === p), av = avancement(t.id), joue = ETAT.faits.has('c-' + p), pret = av.n >= c.apres;
+      const t = TOURNEES.find((x) => x.concerts.some((c) => c.id === p)), c = t.concerts.find((x) => x.id === p), av = avancement(t.id), joue = ETAT.faits.has('c-' + p), manque = manquants(t.id, Math.min(av.n, c.apres)), reste = manque.flatMap((k) => exosDe(t.id, k)).filter((e) => !su(e.cle)).length, pret = av.n >= c.apres && !manque.length;
       return `<div class="affiche">${lieu(t.id, p, c === t.concerts.at(-1) && ILLUSTRE.a(t.id) ? 350 : 250)}<button class="u-rond x" data-go="route:${t.id}" aria-label="Retour">${ico('retour', 20)}</button></div>
         <div class="u-corps"><p class="sur">${t.nom}</p><h2>${c.nom}</h2>${joue ? `<ol class="joues" aria-label="Ce que tu as joué">${c.morceaux.map((m) => `<li>${m}</li>`).join('')}</ol>` : `<p class="morceau">${c.morceaux.length} morceaux, à découvrir sur scène</p><p class="quoi">Avec ce que tu as appris depuis le début de la route.</p>`}<p class="cats">${c.cats.map(catExo).join('')}</p></div>
-        <div class="pied">${joue ? `<button class="u-cta" data-go="route:${t.id}">Reprendre la route</button>` : pret ? `<button class="u-cta" data-fait="concert:${p}">${ico('lecture', 18)}Monter sur scène</button>` : `<button class="u-cta" data-go="route:${t.id}">Pas encore : continue la route</button>`}</div>`;
+        <div class="pied">${joue ? `<button class="u-cta" data-go="route:${t.id}">Reprendre la route</button>` : pret ? `<button class="u-cta" data-fait="concert:${p}">${ico('lecture', 18)}Monter sur scène</button>` : av.n >= c.apres ? `<p class="manque">Il te reste ${reste} exercice${reste > 1 ? 's' : ''} à réussir avant de jouer.</p><button class="u-cta" data-go="niv:${t.id}-${manque[0]}">Voir ${reste > 1 ? 'le premier' : 'l’exercice'}</button>` : `<button class="u-cta" data-go="route:${t.id}">Pas encore : continue la route</button>`}</div>`;
     },
     css: base('scene') + `.v-scene .affiche{flex:none;position:relative}
 .v-scene .lieu{display:flex;align-items:flex-end;overflow:hidden;background:#141126}
@@ -315,6 +290,7 @@
 .v-scene .quoi{margin-top:8px;color:var(--doux);font-size:15px}
 .v-scene .cats{display:flex;justify-content:center;gap:8px;margin-top:18px}
 .v-scene .cat{font-style:normal;font-size:13px;font-weight:800;color:#fff;padding:4px 12px;border-radius:999px}
+.v-scene .manque{margin-bottom:10px;text-align:center;font-weight:700}
 .v-scene .pied{flex:none;padding:10px 16px 22px}`,
   }]);
 })();

@@ -4,6 +4,8 @@
   const c = (x, y, ra, f, plus = '') => `<circle cx="${x}" cy="${y}" r="${ra}" fill="${f}" ${plus}/>`;
   const p = (d, f = 'none', s = 'none', sw = 0, plus = '') => `<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" ${plus}/>`;
   const t = (x, y, txt, taille, f, plus = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${taille}" fill="${f}" ${plus}>${txt}</text>`;
+  // data-main : un manche ou un accord, retourné pour qui gratte de la main gauche (univers/style.css).
+  const miroir = (...a) => svg(...a).replace('<svg ', '<svg data-main ');
   const svg = (w, h, contenu, label = '') => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${contenu}</svg>`;
   const grad = (id, stops, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${stops.map(([o, col]) => `<stop offset="${o}" stop-color="${col}"/>`).join('')}</linearGradient>`;
   const ic = (n, taille = 18) => UI.icone(n, taille);
@@ -179,7 +181,7 @@ ${cordes(k === 'attente' ? -1 : 1)}
   const PENTA = [[5, 8], [5, 7], [5, 7], [5, 7], [5, 8], [5, 8]];
   const mancheH = (visees) => {
     const x = (f) => 30 + (f - 5) * 76, y = (corde) => 18 + (5 - corde) * 23;
-    return svg(343, 164, `${r(30, 8, 304, 135, '#6b3f26', 6)}
+    return miroir(343, 164, `${r(30, 8, 304, 135, '#6b3f26', 6)}
       ${[0, 1, 2, 3, 4].map((i) => p(`M${30 + i * 76} 8V143`, 'none', '#d8d2c4', 3)).join('')}
       ${c(258, 75.5, 5, '#f4e7c8', 'opacity=".35"')}${c(106, 75.5, 5, '#f4e7c8', 'opacity=".35"')}
       ${[0, 1, 2, 3, 4, 5].map((s) => p(`M30 ${y(s)}H334`, 'none', '#efe6d0', 1 + (5 - s) * 0.35, 'opacity=".75"'))
@@ -236,7 +238,7 @@ ${mancheH(joue ? ['Ré', 'La', 'Do'] : [])}
     const barres = cases.filter((f, s) => f === depart && doigts[s] === 1).length;
     const premiere = cases.findIndex((f, s) => f === depart && doigts[s] === 1), derniere = 5 - [...doigts].reverse().indexOf(1);
     const h = grand ? 232 : 186;
-    return `<svg width="${W}" height="${Math.round((W * h) / 192)}" viewBox="0 0 192 ${h}" role="img" aria-label="Diagramme ${cases.map((f) => (f < 0 ? 'x' : f)).join(' ')}">
+    return `<svg data-main width="${W}" height="${Math.round((W * h) / 192)}" viewBox="0 0 192 ${h}" role="img" aria-label="Diagramme ${cases.map((f) => (f < 0 ? 'x' : f)).join(' ')}">
       ${[0, 1, 2, 3, 4].map((i) => p(`M30 ${34 + i * 36}H170`, 'none', 'currentColor', i === 0 && depart === 1 ? 6 : 1.4, i ? 'opacity=".45"' : '')).join('')}
       ${[0, 1, 2, 3, 4, 5].map((s) => p(`M${x(s)} 34V178`, 'none', 'currentColor', 2.2 - s * 0.25, 'opacity=".7"')).join('')}
       ${depart > 1 ? t(10, y(depart) + 5, `${depart}`, grand ? 14 : 27, 'currentColor', 'font-weight="800"') : ''}
@@ -321,7 +323,7 @@ ${racines('La')}
   const DEGRES = [['La', '1', '#d9553f', '#fff'], ['Do', '♭3', '#22695c', '#fff'], ['Ré', '4', '#f4e7c8', '#241d45'], ['Mi', '5', '#e9a92b', '#241d45'], ['Sol', '♭7', '#6a5aa6', '#fff']];
   const mancheV = () => {
     const x = (s) => 62 + s * 48, y = (f) => (f === 0 ? 20 : 40 + (f - 0.5) * 34);
-    return svg(343, 474, `${r(46, 40, 272, 408, '#6b3f26', 4)}${r(46, 36, 272, 6, '#f4e7c8', 2)}
+    return miroir(343, 474, `${r(46, 40, 272, 408, '#6b3f26', 4)}${r(46, 36, 272, 6, '#f4e7c8', 2)}
       ${Array.from({ length: 12 }, (_, i) => p(`M46 ${40 + (i + 1) * 34}H318`, 'none', '#d8d2c4', 2.4)).join('')}
       ${[3, 5, 7, 9].map((f) => c(182, y(f), 6, '#f4e7c8', 'opacity=".3"')).join('')}${c(134, y(12), 6, '#f4e7c8', 'opacity=".3"')}${c(230, y(12), 6, '#f4e7c8', 'opacity=".3"')}
       ${[0, 1, 2, 3, 4, 5].map((s) => p(`M${x(s)} 40V448`, 'none', '#efe6d0', 3 - s * 0.38, 'opacity=".75"')).join('')}

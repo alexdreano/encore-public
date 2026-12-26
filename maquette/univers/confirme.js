@@ -1,47 +1,49 @@
-// Après les questions sur un talent : voilà ton niveau, voilà ce qu'il veut dire. C'est bien toi ? La personne monte ou descend
-// autant qu'elle veut, et c'est son choix qu'on garde.
+// Après les questions sur un talent : voilà ton niveau, voilà ce qu'il veut dire. La première fois qu'un talent est évalué, la personne
+// monte ou descend autant qu'elle veut, et c'est son choix qu'on garde. Ensuite, le niveau vient seulement des réponses.
 // ETAT.brouillon : { q: niveaux d'après les réponses, n: niveaux choisis, mode, quoi }. Rien n'est enregistré avant « Je suis bien niveau N ».
-// mode : complet (les six, questions comprises), suite (les six d'affilée, raccourci de la maquette), seul, recap, verdict.
+// mode : complet (les six, questions comprises), suite (les six d'affilée, raccourci de la maquette), seul, recap.
+// premier : les talents évalués pour la première fois dans ce brouillon, encore ajustables tant que la route n'est pas choisie.
 const CONFIRME = (() => {
   const cles = Object.keys(CATS);
   // Résultat fictif des questions, dans la maquette.
   const reponses = (c) => Math.min(NIVEAU_MAX, niveauDe(c) + (!niveauDe(c) || ['accords', 'rythme', 'oreille'].includes(c) ? 1 : 0));
-  const ouvrir = (c, mode, q, quoi = '') => {
-    const b = ETAT.brouillon && !(ETAT.brouillon.fini && ['complet', 'seul', 'suite'].includes(mode)) ? ETAT.brouillon : { q: {}, n: {} };
-    ETAT.brouillon = { ...b, mode, quoi, fini: false };
+  const reglable = (c) => !mesures(c).length || (mesures(c).length === 1 && !!((ETAT.brouillon || {}).premier || {})[c]);
+  const ouvrir = (c, mode, q) => {
+    const b = ETAT.brouillon && !(ETAT.brouillon.fini && ['complet', 'seul', 'suite'].includes(mode)) ? ETAT.brouillon : { q: {}, n: {}, premier: {} };
+    if (!mesures(c).length) b.premier = { ...b.premier, [c]: true };
+    ETAT.brouillon = { ...b, mode, fini: false };
     if (q !== undefined) { b.q[c] = q; b.n[c] = q; } else { if (!b.q[c]) b.q[c] = niveauDe(c) || 1; b.n[c] = niveauDe(c) || b.q[c]; }
     return { ecran: 'confirme', p: c };
   };
   const award = (go) => { const w = TROPHEE.verifier(); if (w.length) return { ecran: 'award', p: `${w[0]}|${go.replace(':', '~')}` }; const [ecran, p] = go.split(':'); return { ecran, p }; };
   // Enregistre tout d'un coup : les niveaux choisis, une date.
   const enregistrer = (cs) => { cs.forEach((c) => { if (!ETAT.brouillon || !ETAT.brouillon.n[c] || ETAT.brouillon.fini) ouvrir(c, 'complet', reponses(c)); }); const b = ETAT.brouillon; mesurer(Object.fromEntries(cs.map((c) => [c, b.n[c]])), b.q); b.fini = true; };
-  const regler = (sens) => { const b = ETAT.brouillon; return (c) => { b.n[c] = Math.max(1, Math.min(NIVEAU_MAX, b.n[c] + (sens === 'plus' ? 1 : -1))); return { ecran: 'confirme', p: c }; }; };
+  const regler = (sens) => { const b = ETAT.brouillon; return (c) => { if (!reglable(c)) return { ecran: 'confirme', p: c }; b.n[c] = Math.max(1, Math.min(NIVEAU_MAX, b.n[c] + (sens === 'plus' ? 1 : -1))); return { ecran: 'confirme', p: c }; }; };
   const garder = (c) => {
     const b = ETAT.brouillon, i = cles.indexOf(c);
     if (b.mode === 'complet') return { ecran: 'balance', p: String(i + 1) };
     if (b.mode === 'suite' && i < 5) return { ecran: 'confirme', p: cles[i + 1] };
     if (b.mode === 'suite') { enregistrer(cles); return award('point'); }
-    if (b.mode === 'seul') { enregistrer([c]); return award(proposition().utile ? 'depart' : `cat:${c}`); }
+    if (b.mode === 'seul') { enregistrer([c]); return award(`cat:${c}`); }
     // On corrige une mesure qui vient d'être faite : même date, pas une ligne de plus dans l'historique.
     corriger(c, b.n[c], b.q[c]); b.fini = true;
-    if (b.mode === 'verdict') { ETAT.auditions[b.quoi].n[c] = b.n[c]; return award(`verdict:${b.quoi}`); }
     return award('point');
   };
 
   if (typeof ECRAN !== 'undefined') ECRAN('confirme', [{
-    id: 'confirme', nom: 'C’est bien ton niveau ?', idee: 'Après chaque passage : le niveau, ce qu’il veut dire, et deux boutons pour l’ajuster. Le choix final est gardé.',
+    id: 'confirme', nom: 'C’est bien ton niveau ?', idee: 'Après chaque passage : le niveau et ce qu’il veut dire. On peut l’ajuster à la première évaluation seulement.',
     html: (D, c) => {
       if (!ETAT.brouillon || !ETAT.brouillon.n[c]) ouvrir(c, 'recap');
-      const ico = (x, t) => UI.icone(x, t), b = ETAT.brouillon, n = b.n[c], q = b.q[c], i = cles.indexOf(c), six = ['complet', 'suite'].includes(b.mode);
+      const ico = (x, t) => UI.icone(x, t), b = ETAT.brouillon, n = b.n[c], q = b.q[c], i = cles.indexOf(c), libre = reglable(c), six = ['complet', 'suite'].includes(b.mode);
       const [plus, , sait] = SAVOIRS[c][n - 1], liste = (l) => `<ul>${l.map((s) => `<li>${ico('coche', 18)}<span>${s}</span></li>`).join('')}</ul>`;
       const avant = SAVOIRS[c].slice(0, n - 1).map(([titre, , l], k) => ({ k: k + 1, titre, l })).filter((x) => x.l.length).reverse();
-      const retour = { complet: `question:${c}`, suite: i ? `confirme:${cles[i - 1]}` : 'profil', seul: `question:${c}-seul`, recap: 'point', verdict: `verdict:${b.quoi}` }[b.mode];
+      const retour = { complet: `question:${c}`, suite: i ? `confirme:${cles[i - 1]}` : 'profil', seul: `question:${c}-seul`, recap: 'point' }[b.mode];
       return `${UI.tete(CATS[c].nom, { sur: six ? `Talent ${i + 1} sur 6` : '', retour })}<div class="u-corps">
         <div class="haut">${MESURES.pastille(c, 32)}<div aria-live="polite"><b>Niveau ${n}</b>${MESURES.crans(c, n)}</div></div>
         <p class="src">${n === q ? 'D’après tes réponses.' : `Ton choix. D’après tes réponses : ${q}.`}</p>
         <h3>${plus}</h3>${sait.length ? `<p class="doux">À ce niveau, tu sais :</p>${liste(sait)}` : '<p class="doux">C’est le point de départ. On apprend tout ensemble, depuis le début.</p>'}
         ${avant.length ? `<details><summary><b>Et tout ce qui vient avant</b>${ico('suite', 18)}</summary>${avant.map((x) => `<h4>Niveau ${x.k}</h4>${liste(x.l)}`).join('')}</details>` : ''}</div>
-        <div class="pied"><p>${n > 1 ? 'Tu sais faire presque tout ça ?' : 'C’est bien toi ?'}</p><div class="regle"><button data-fait="regler:moins-${c}" ${n === 1 ? 'disabled' : ''}>Moins que ça</button><button data-fait="regler:plus-${c}" ${n === NIVEAU_MAX ? 'disabled' : ''}>Mieux que ça</button></div><button class="u-cta" data-fait="garder:${c}">Je suis bien niveau ${n}</button></div>`;
+        <div class="pied">${!libre ? `<button class="u-cta" data-fait="garder:${c}">Continuer</button>` : `<p>${n > 1 ? 'Tu sais faire presque tout ça ?' : 'C’est bien toi ?'}</p><div class="regle"><button data-fait="regler:moins-${c}" ${n === 1 ? 'disabled' : ''}>Moins que ça</button><button data-fait="regler:plus-${c}" ${n === NIVEAU_MAX ? 'disabled' : ''}>Mieux que ça</button></div><button class="u-cta" data-fait="garder:${c}">Je suis bien niveau ${n}</button>`}</div>`;
     },
     css: `.v-confirme{display:flex;flex-direction:column;overflow:hidden;position:relative}
 .v-confirme .u-corps{padding:4px 18px 18px}
@@ -69,5 +71,5 @@ ${MESURES.CRANS('confirme')}.v-confirme .haut{display:flex;align-items:center;ga
 .v-confirme .regle button:disabled{opacity:.4}
 @media (prefers-reduced-motion:reduce){.v-confirme summary svg{transition:none}}`,
   }]);
-  return { ouvrir, reponses, enregistrer, regler, garder, award };
+  return { reglable, ouvrir, reponses, enregistrer, regler, garder, award };
 })();

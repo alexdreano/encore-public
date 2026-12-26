@@ -35,7 +35,7 @@ const ILLUSTRE = (() => {
     const zones = p.items.map((it, i) => {
       const la = i === p.ici && !av.fini ? 'data-ici' : '', y = it.y * k; if (cache2(y) && i !== p.ici) return '';
       if (it.t === 'depart') return boite(descend ? [40, 10, 295, 240] : [0, y - 60, L, H - y + 50], '', `data-go="intro:${id}-0" aria-label="${t.depart} : revoir l’introduction"`);
-      if (it.t === 'niveau') return boite(zone(id, it, k), '', `data-go="niv:${id}-${it.k}" ${la} aria-label="Niveau ${it.k}, ${it.nom}${it.etat === 'fait' ? ', réussi' : it.etat === 'ici' ? ', tu es ici' : ''}"`);
+      if (it.t === 'niveau') { const z = zone(id, it, k), afinir = it.etat === 'fait' && !niveauFini(id, it.k); return boite(z, '', `data-px="${f1(it.x * k - Math.max(0, z[0]))}" data-py="${f1(y - z[1])}" data-go="niv:${id}-${it.k}" ${la} aria-label="Niveau ${it.k}, ${it.nom}${it.etat === 'fait' ? ', réussi' : it.etat === 'ici' ? ', tu es ici' : ''}${afinir ? ', à finir' : ''}"`, afinir ? `<span class="afinir" style="left:${f1(it.x * k - Math.max(0, z[0]))}px;top:${f1(y - z[1] + 20)}px">À finir</span>` : ''); }
       if (it.t === 'audition') return boite(zone(id, it, k), '', `data-go="${verif && verif.n ? 'verdict' : 'audition'}:${id}-fin" ${la} aria-label="Dernière vérification"`);
       const fin = it.t === 'fin', haut2 = fin ? 330 : 200, l = fin ? 330 : 250; return boite([it.x * k - l / 2, y - haut2, l, haut2 + 50], la ? 'salle la' : 'salle', `data-go="scene:${it.id}" ${la} aria-label="Concert : ${it.nom}"`, la ? '<span class="jouer">À toi de jouer</span>' : '');
     }).join('');
@@ -46,6 +46,7 @@ const ILLUSTRE = (() => {
 .v-route .illu svg{display:block}
 .v-route .zo{position:absolute;z-index:1;border-radius:18px;background:none;cursor:pointer}
 .v-route .zo .jouer{position:absolute;left:50%;top:calc(100% + var(--jouer,8px));transform:translateX(-50%);padding:7px 16px;border-radius:99px;background:#ffc552;color:#1b1233;font:800 15px var(--titre);white-space:nowrap;box-shadow:0 0 0 3px #1b1233,0 6px 16px #0007}
+.v-route .zo .afinir{position:absolute;transform:translateX(-50%);padding:3px 10px;border-radius:99px;background:#fff8e6;color:#1b1233;font:800 13px var(--titre);white-space:nowrap;box-shadow:0 0 0 2px #1b1233}
 .v-route .illu .voile::after{background:linear-gradient(#17151dcc 4%,#17151d66 45%,transparent 85%)}
 .v-route .illu .voile.bas{transform:scaleY(-1)}`;
   return { a, route, CSS, vue, dessin };

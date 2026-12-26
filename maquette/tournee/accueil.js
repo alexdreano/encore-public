@@ -61,7 +61,7 @@
     id: 'deroule', nom: 'Voilà ton plan de route',
     idee: 'Avant de demander quoi que ce soit : les quatre étapes, le long d’une route qui descend à gauche jusqu’au bouton.',
     html: () => {
-      const etapes = [['Ton compte', 'Pour garder ta route.'], ['Ton niveau', 'Quelques questions, guitare en main. C’est toi qui réponds.'], ['Ta route', 'Elle part de ce que tu sais déjà.'], ['Ton premier Daily', 'Quelques minutes, dès ce soir.']];
+      const etapes = [['Ton compte', 'Pour garder ta route.'], ['Ton audition', 'Quelques questions, guitare en main. C’est toi qui réponds.'], ['Ta route', 'Elle part de ce que tu sais déjà.'], ['Ton premier Daily', 'Quelques minutes, dès ce soir.']];
       const d = 'M40 32C8 64 8 96 40 128S72 192 40 224S8 288 40 320S40 372 40 400';
       const trait = (c, w, plus = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="butt" vector-effect="non-scaling-stroke" ${plus}/>`;
       return `<header><button class="retour" data-go="bienvenue" aria-label="Retour">${ico('retour', 20)}</button></header>
@@ -130,7 +130,7 @@
       return `${tete('compte:lien', 'Étape 1 sur 4', 'Ton nom de scène ?')}<div class="u-corps">
       ${UI.pass({ nom: nom.toUpperCase(), l: 280 })}
       <label><input type="text" value="${nom}" maxlength="10" placeholder="Ton nom de scène" aria-label="Ton nom de scène" autocomplete="off" oninput="this.closest('.u-corps').querySelector('.pass-nom').textContent=this.value.slice(0,10).toUpperCase()"><span>10 caractères au maximum.</span></label></div>
-      <div class="pied"><button class="u-cta" data-go="estimer">Continuer</button></div>`;
+      <div class="pied"><button class="u-cta" data-go="reglages">Continuer</button></div>`;
     },
     css: clair('prenom') + `.v-prenom .u-corps{display:flex;flex-direction:column;justify-content:flex-end;gap:34px;align-items:center;padding-bottom:30px}
 .v-prenom label{width:100%}
@@ -150,14 +150,49 @@
     <path d="M171 ${h - 20}V${h - 92}" stroke="#c9ced8" stroke-width="3"/><path d="M171 ${h - 24}l-19 8M171 ${h - 24}l19 8" stroke="#c9ced8" stroke-width="3" stroke-linecap="round"/>
     <g transform="rotate(32 171 ${h - 94})"><rect x="165" y="${h - 100}" width="12" height="22" rx="3" fill="#3a3a48"/><rect x="162" y="${h - 116}" width="18" height="20" rx="9" fill="#d9dce6"/><path d="M163 ${h - 109}h16M163 ${h - 103}h16M171 ${h - 115}v18" stroke="#7b7f8f" stroke-width="1"/></g></svg>`;
 
+  // Les coulisses : le rideau est fermé, la scène est allumée derrière. Fait le lien entre le pass et l'audition.
+  const rideau = () => {
+    // Des plis larges, plus serrés vers l'ouverture ; le bas du rideau ondule sur le plancher.
+    const plis = (x0, sens) => Array.from({ length: 8 }, (_, i) => { const x = x0 + sens * i * 25, l = sens * 25, b = 330 + (i % 2) * 5; return `<path d="M${x} -170Q${x + sens * 5} 90 ${x} ${b}Q${x + l / 2} ${b + 8} ${x + l} ${b}Q${x + l + sens * 5} 90 ${x + l} -170z" fill="url(#cl-p${sens > 0 ? 'd' : 'g'})"/>`; }).join('');
+    const pli = (id, a, b) => `<linearGradient id="${id}" x1="${a}" y1="0" x2="${b}" y2="0"><stop offset="0" stop-color="#b23a45"/><stop offset=".35" stop-color="#8d2a35"/><stop offset="1" stop-color="#4c121b"/></linearGradient>`;
+    return `<svg viewBox="0 -170 375 560" width="100%" height="100%" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>${pli('cl-pg', 1, 0)}${pli('cl-pd', 0, 1)}<linearGradient id="cl-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc75e"/><stop offset="1" stop-color="#fff3cf"/></linearGradient><linearGradient id="cl-o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141126" stop-opacity=".9"/><stop offset=".5" stop-color="#141126" stop-opacity="0"/></linearGradient><linearGradient id="cl-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141126" stop-opacity="0"/><stop offset="1" stop-color="#141126"/></linearGradient><linearGradient id="cl-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c4"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></linearGradient><radialGradient id="cl-h"><stop offset="0" stop-color="#ffd98a" stop-opacity=".6"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs>
+      <rect y="322" width="375" height="68" fill="#4a2e1d"/><path d="M0 346H375M0 368H375" stroke="#2f1c11" stroke-width="2"/><rect x="160" y="-170" width="55" height="500" fill="url(#cl-s)"/>
+      <path d="M181 330H195L282 390H94z" fill="url(#cl-r)"/>
+      <g class="gauche">${plis(181, -1)}</g><g class="droite">${plis(195, 1)}</g>
+      <rect y="-170" width="375" height="510" fill="url(#cl-o)"/><ellipse class="lueur" cx="188" cy="140" rx="105" ry="250" fill="url(#cl-h)"/><rect y="350" width="375" height="40" fill="url(#cl-b)"/></svg>`;
+  };
+  ECRAN('coulisses', [{
+    id: 'coulisses', nom: 'En coulisses',
+    idee: 'Le lien entre le pass et l’audition : une phrase, pas plus.',
+    html: (D) => {
+      return `<div class="decor">${rideau()}<div class="accroche">${UI.pass({ nom: D.prenom.toUpperCase(), l: 150 })}</div><button class="retour" data-go="reglages" aria-label="Retour">${ico('retour', 20)}</button></div>
+        <div class="u-corps"><h2>${D.prenom},<br>c’est bientôt à toi</h2><p class="lead">On va évaluer ton niveau ensemble, pour définir ton parcours.</p></div>
+        <div class="pied"><button class="u-cta" data-go="estimer">C’est parti</button><button class="lien" data-go="visite:0">Je n’ai jamais touché une guitare</button></div>`;
+    },
+    css: nuit('coulisses') + `.v-coulisses .decor{flex:1 1 0;min-height:150px;position:relative;overflow:hidden}
+.v-coulisses .decor>svg{display:block}
+.v-coulisses .retour{position:absolute;left:16px;top:16px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#141126cc;color:#fbf5e6}
+.v-coulisses .accroche{position:absolute;right:22px;top:-4px;transform-origin:50% 0;animation:cl-pend 4s ease-in-out infinite alternate}
+.v-coulisses .accroche svg{display:block;overflow:visible}
+.v-coulisses .gauche{animation:cl-g 5s ease-in-out infinite alternate}
+.v-coulisses .droite{animation:cl-d 5s ease-in-out infinite alternate}
+@keyframes cl-pend{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes cl-g{to{transform:translateX(-5px)}}
+@keyframes cl-d{to{transform:translateX(5px)}}
+@media (prefers-reduced-motion:reduce){.v-coulisses .accroche,.v-coulisses .gauche,.v-coulisses .droite{animation:none}}
+.v-coulisses .u-corps{flex:none;padding:10px 24px 30px;text-align:center}
+.v-coulisses h2{font-size:32px;line-height:1.1}
+.v-coulisses .lead{margin-top:14px;font-size:18px;line-height:1.4}`,
+  }]);
+
   ECRAN('estimer', [{
     id: 'estimer', nom: 'Ta première audition',
     idee: 'La fiche d’audition : tu coches ce que tu sais déjà jouer, les passages partent de là, ce qui les raccourcit.',
-    html: () => `<header class="retour-seul"><button class="u-rond" data-go="prenom" aria-label="Retour">${ico('retour', 20)}</button><span>L’audition · 1 sur 2</span></header><div class="u-corps">
-      <div class="consigne"><p>Pour chaque thème, coche ce que tu sais <b>déjà faire</b>.</p><p>Réponds à l’instinct. On vérifiera ensuite en te faisant jouer, guitare en main.</p></div>
+    html: () => `<header class="retour-seul"><button class="u-rond" data-go="coulisses" aria-label="Retour">${ico('retour', 20)}</button><span>L’audition · 1 sur 2</span></header><div class="u-corps">
+      <div class="consigne"><p>Pour chaque talent, coche ce que tu sais <b>déjà faire</b>.</p><p>Réponds à l’instinct. Tu joueras juste après, guitare en main.</p></div>
       <div class="fiche">
       ${DOMAINES.map(([, nom, att], i) => `<div class="bloc"><b>${nom}</b><small>${att}</small><div role="group" aria-label="${nom}">${CHOIX.map((c, k) => `<button class="${k === [2, 1, 1, 2, 1, 0][i] ? 'on' : ''}">${c}</button>`).join('')}</div></div>`).join('')}</div></div>
-      <div class="pied"><button class="u-cta" data-go="balance:debut">Passer l’audition</button><button class="lien" data-go="point:debutant">Je n’ai jamais touché une guitare</button></div>`,
+      <div class="pied"><button class="u-cta" data-go="balance:debut">Monter sur scène</button></div>`,
     css: clair('estimer') + `.v-estimer .retour-seul{flex:none;display:flex;align-items:center;gap:12px;padding:14px 16px 6px}
 .v-estimer .retour-seul span{font-size:13px;font-weight:700;color:var(--doux)}
 .v-estimer .consigne p{font-size:14px;color:var(--doux);margin-bottom:4px}
@@ -201,13 +236,13 @@
   }]);
 
   /* ---------- Les épreuves de la balance ---------- */
-  const manche = (marque) => `<svg viewBox="0 0 343 130" width="100%" aria-hidden="true"><rect x="24" y="8" width="315" height="114" rx="4" fill="#5a3a28"/><path d="M24 8v114" stroke="#f4efe2" stroke-width="6"/>${[1, 2, 3, 4, 5].map((f) => `<path d="M${24 + f * 62} 8v114" stroke="#c9ced8" stroke-width="3"/>`).join('')}${[0, 1, 2, 3, 4, 5].map((c) => `<path d="M24 ${17 + c * 19}H339" stroke="#e8dcc4" stroke-width="${1 + c * 0.35}"/>`).join('')}<circle cx="${24 + 2.5 * 62}" cy="65" r="6" fill="#f4efe2" opacity=".5"/><circle cx="${24 + 4.5 * 62}" cy="65" r="6" fill="#f4efe2" opacity=".5"/>${['Mi', 'Si', 'Sol', 'Ré', 'La', 'Mi'].map((n, i) => `<text x="10" y="${21 + i * 19}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--doux)">${n}</text>`).join('')}${marque}</svg>`;
+  const manche = (marque) => `<svg data-main viewBox="0 0 343 130" width="100%" aria-hidden="true"><rect x="24" y="8" width="315" height="114" rx="4" fill="#5a3a28"/><path d="M24 8v114" stroke="#f4efe2" stroke-width="6"/>${[1, 2, 3, 4, 5].map((f) => `<path d="M${24 + f * 62} 8v114" stroke="#c9ced8" stroke-width="3"/>`).join('')}${[0, 1, 2, 3, 4, 5].map((c) => `<path d="M24 ${17 + c * 19}H339" stroke="#e8dcc4" stroke-width="${1 + c * 0.35}"/>`).join('')}<circle cx="${24 + 2.5 * 62}" cy="65" r="6" fill="#f4efe2" opacity=".5"/><circle cx="${24 + 4.5 * 62}" cy="65" r="6" fill="#f4efe2" opacity=".5"/>${['Mi', 'Si', 'Sol', 'Ré', 'La', 'Mi'].map((n, i) => `<text x="10" y="${21 + i * 19}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--doux)">${n}</text>`).join('')}${marque}</svg>`;
   const reponses = (l) => `<div class="rep">${l.map((t) => `<button data-go="balance:milieu">${t}</button>`).join('')}</div>`;
   const ecoute = `<button class="ecoute" aria-label="Écouter">${ico('lecture', 30)}</button><p class="doux">Touche pour réécouter</p>`;
   // À la guitare, rien n'est écouté : c'est ta parole.
   const parole = `<p class="doux parole">Joue, puis dis ce qu’il en est.</p><div class="rep"><button data-go="balance:milieu">Pas encore</button><button data-go="balance:milieu">C’est acquis</button></div>`;
   const QUESTIONS = {
-    accords: ['Joue un Mi mineur', `<svg width="150" height="180" viewBox="0 0 150 180" aria-hidden="true"><path d="M15 30h120" stroke="var(--encre)" stroke-width="6"/>${[0, 1, 2, 3, 4, 5].map((c) => `<path d="M${15 + c * 24} 30v140" stroke="var(--encre)" stroke-width="1.5"/>`).join('')}${[1, 2, 3, 4].map((f) => `<path d="M15 ${30 + f * 35}h120" stroke="var(--ligne)" stroke-width="2"/>`).join('')}<circle cx="39" cy="82" r="11" fill="var(--accent)"/><circle cx="63" cy="82" r="11" fill="var(--accent)"/>${[0, 3, 4, 5].map((c) => `<circle cx="${15 + c * 24}" cy="16" r="6" fill="none" stroke="var(--encre)" stroke-width="2"/>`).join('')}</svg>${parole}`],
+    accords: ['Joue un Mi mineur', `<svg data-main width="150" height="180" viewBox="0 0 150 180" aria-hidden="true"><path d="M15 30h120" stroke="var(--encre)" stroke-width="6"/>${[0, 1, 2, 3, 4, 5].map((c) => `<path d="M${15 + c * 24} 30v140" stroke="var(--encre)" stroke-width="1.5"/>`).join('')}${[1, 2, 3, 4].map((f) => `<path d="M15 ${30 + f * 35}h120" stroke="var(--ligne)" stroke-width="2"/>`).join('')}<circle cx="39" cy="82" r="11" fill="var(--accent)"/><circle cx="63" cy="82" r="11" fill="var(--accent)"/>${[0, 3, 4, 5].map((c) => `<circle cx="${15 + c * 24}" cy="16" r="6" fill="none" stroke="var(--encre)" stroke-width="2"/>`).join('')}</svg>${parole}`],
     gammes: ['Joue la pentatonique de La mineur', `${manche([[0, 5], [0, 8], [1, 5], [1, 8], [2, 5], [2, 7], [3, 5], [3, 7], [4, 5], [4, 7], [5, 5], [5, 8]].map(([c, f]) => `<circle cx="${24 + (f - 4.5) * 62}" cy="${17 + c * 19}" r="8" fill="var(--accent)"/>`).join(''))}<p class="doux">Cases 5 à 8, de la corde grave à l’aiguë</p>${parole}`],
     manche: ['Quelle est cette note ?', `${manche('<circle cx="179" cy="112" r="11" fill="var(--accent)" stroke="#fff" stroke-width="2"/>')}<p class="doux">Corde de Mi grave, case 3</p>${reponses(['Fa', 'Sol', 'La', 'Si'])}`],
     rythme: ['Tape ce rythme', `<svg viewBox="0 0 320 90" width="100%" aria-hidden="true">${[[20, 1], [95, 0], [130, 0], [185, 1], [260, 0], [295, 0]].map(([x, noire]) => `<ellipse cx="${x}" cy="66" rx="10" ry="7" fill="var(--encre)" transform="rotate(-20 ${x} 66)"/><path d="M${x + 9} 64V18" stroke="var(--encre)" stroke-width="3"/>${noire ? '' : ''}`).join('')}<path d="M104 20h35M269 20h35" stroke="var(--encre)" stroke-width="8"/></svg><button class="tape">Tape ici</button><p class="doux">80 BPM, quatre temps d’élan</p>`],
@@ -264,7 +299,7 @@
   }]);
 
   /* ---------- La visite guidée : les vrais écrans, en petit ---------- */
-  const PAGES = [['jour', 'Aujourd’hui', 'Tes exercices quotidiens, à faire pour progresser.'], ['cours', 'Cours', 'La route de ta tournée : des niveaux, puis des concerts pour prouver ce que tu sais.'], ['repete', 'Répète', 'Ton local : des exercices ciblés par thème, autant que tu veux.'], ['defis', 'Défis', 'Des festivals : une épreuve chronométrée, à rejouer pour battre ton record.'], ['outils', 'Outils', 'L’étagère : accordeur, métronome, radio pour improviser et dictionnaires.'], ['profil', 'Ton profil', 'En haut à droite : tes disques, ton bilan et tes réglages.']];
+  const PAGES = [['jour', 'Aujourd’hui', 'Tes exercices quotidiens, à faire pour progresser.'], ['cours', 'Tournées', 'Tes cours, rangés par thème. De nouvelles tournées se débloquent à mesure que tu avances.'], ['repete', 'Répète', 'Ton local : des exercices ciblés par thème, autant que tu veux.'], ['defis', 'Défis', 'Des festivals : une épreuve chronométrée, à rejouer pour battre ton record.'], ['outils', 'Outils', 'L’étagère : accordeur, métronome, radio pour improviser et dictionnaires.'], ['profil', 'Ton profil', 'En haut à droite : tes disques, ton bilan et tes réglages.']];
   // La route au début : seulement la route et les premiers niveaux, avec leurs vrais noms.
   const debutRoute = (D) => {
     const d = 'M46 405C46 355 164 355 164 305S46 255 46 205S164 155 164 105S105 40 105 -10';

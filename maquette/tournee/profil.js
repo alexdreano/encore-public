@@ -38,7 +38,7 @@
 .v-profil .u-cta.tout{display:flex;width:auto;align-self:stretch;margin:14px 16px 0}`,
     html: (D) => {
       const tries = [...D.disques.filter((t) => t.obtenu), ...D.disques.filter((t) => !t.obtenu)];
-      const VERS = { 'Son de la guitare': 'reglage:son', 'Mes séances': 'reglage:seances', 'Thème': 'reglage:theme', 'Notes': 'reglage:notes', 'Revoir la visite guidée': 'visite:0', 'Installer l’application': 'application:installer', 'Partager avec un ami': 'application:partager', 'Un mot du développeur': 'application:mot', 'Donner mon avis': 'application:avis', 'Crédits': 'application:credits' };
+      const VERS = { 'Son de la guitare': 'reglage:son', 'Mon Daily': 'reglage:seances', 'Thème': 'reglage:theme', 'Notes': 'reglage:notes', 'Main qui gratte': 'reglage:main', 'Revoir la visite guidée': 'visite:0', 'Installer l’application': 'application:installer', 'Partager avec un ami': 'application:partager', 'Un mot du développeur': 'application:mot', 'Donner mon avis': 'application:avis', 'Crédits': 'application:credits' };
       const ligne = (nom, val = '') => `<button${VERS[nom] ? ` data-go="${VERS[nom]}"` : ''}><span>${nom}</span>${val ? `<em>${val}</em>` : '<em></em>'}${UI.icone('suite', 16)}</button>`;
       const groupe = (titre, lignes) => `<h3 class="prof-h">${titre}</h3><div class="prof-liste">${lignes}</div>`;
       return `${UI.tete('Mon profil', { retour: 'jour' })}
@@ -54,7 +54,7 @@
     ${D.evaluation.domaines.map(([n, v]) => `<div class="prof-dom"><span>${n}</span><i><u style="width:${Math.round((v / 12) * 100)}%"></u></i><b>${v}</b></div>`).join('')}
     <button class="prof-sec" data-go="evaluations">Voir mes bilans</button>
   </section>
-  ${groupe('Réglages', D.reglages.filter(([n]) => n !== 'Tout débloquer').map(([n, v]) => ligne(n, v)).join(''))}
+  ${groupe('Réglages', D.reglages.filter(([n]) => n !== 'Tout débloquer').map(([n, v]) => ligne(n, { 'Son de la guitare': PREF_NOM('son'), Thème: PREF_NOM('theme'), Notes: PREF_NOM('notes'), 'Main qui gratte': PREF_NOM('main') }[n] || v)).join(''))}
   <button class="u-cta tout" data-tout aria-pressed="${typeof window !== 'undefined' && !!window.TOUT}">${typeof window !== 'undefined' && window.TOUT ? 'Reverrouiller la route' : 'Tout débloquer (test)'}</button>
   ${groupe('L’application', D.application.map((n) => ligne(n)).join(''))}
   ${groupe('À propos', D.aPropos.map((n) => ligne(n)).join(''))}

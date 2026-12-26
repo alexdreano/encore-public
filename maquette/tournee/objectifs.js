@@ -114,7 +114,7 @@
   const DOIGTES = { 'Mi m': [0, 2, 2, 0, 0, 0], 'La m': [null, 0, 2, 2, 1, 0], Mi: [0, 2, 2, 1, 0, 0], La: [null, 0, 2, 2, 2, 0], 'Ré': [null, null, 0, 2, 3, 2], 'Ré m': [null, null, 0, 2, 3, 1], Do: [null, 3, 2, 0, 1, 0], Sol: [3, 2, 0, 0, 0, 3], 'La 7': [null, 0, 2, 0, 2, 0], Fa: [1, 3, 3, 2, 1, 1], 'Si m': [null, 2, 4, 4, 3, 2] };
   const diagramme = (nom, cases) => {
     const jouees = cases.filter((f) => f > 0), bas = Math.max(...jouees, 0) > 4 ? Math.min(...jouees) : 1;
-    let s = `<svg viewBox="0 0 90 108" width="88" role="img" aria-label="Accord ${nom}">`;
+    let s = `<svg data-main viewBox="0 0 90 108" width="88" role="img" aria-label="Accord ${nom}">`;
     for (let c = 0; c < 6; c++) s += `<path d="M${15 + c * 12} 20V92" stroke="currentColor" opacity=".35"/>`;
     for (let f = 0; f <= 4; f++) s += `<path d="M15 ${20 + f * 18}H75" stroke="currentColor" stroke-width="${f || bas > 1 ? 1 : 4}" opacity="${f ? 0.35 : 0.8}"/>`;
     cases.forEach((f, c) => {
@@ -127,7 +127,7 @@
   // Manche horizontal : corde 1 (Mi aigu) en haut. points : [corde, case, étiquette, fondamentale].
   const manche = (points, frettes = 5, cible = null) => {
     const pas = 290 / frettes, x = (f) => (f ? 30 + (f - 0.5) * pas : 15), y = (c) => 12 + (c - 1) * 20;
-    let s = `<svg viewBox="0 0 325 140" width="100%" role="img" aria-label="Manche">`;
+    let s = `<svg data-main viewBox="0 0 325 140" width="100%" role="img" aria-label="Manche">`;
     for (let c = 1; c <= 6; c++) s += `<path d="M30 ${y(c)}H320" stroke="currentColor" opacity=".35" stroke-width="${0.6 + c * 0.25}"/>`;
     for (let f = 0; f <= frettes; f++) s += `<path d="M${30 + f * pas} ${y(1)}V${y(6)}" stroke="currentColor" opacity="${f ? 0.3 : 0.8}" stroke-width="${f ? 1 : 4}"/>${f ? `<text x="${x(f)}" y="134" font-size="10" text-anchor="middle" fill="currentColor" opacity=".7">${f}</text>` : ''}`;
     points.forEach(([c, f, t, r]) => { s += `<circle cx="${x(f)}" cy="${y(c)}" r="10" fill="${r ? 'var(--accent)' : 'var(--encre)'}"/><text x="${x(f)}" y="${y(c) + 3.5}" font-size="10" font-weight="800" text-anchor="middle" fill="${r ? 'var(--sur-accent)' : 'var(--fond)'}">${t}</text>`; });
