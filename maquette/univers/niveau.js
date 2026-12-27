@@ -94,8 +94,14 @@ const NIVEAU = (() => {
 .v-niv .triche{display:block;width:100%;min-height:32px;margin-top:4px;text-align:center;font-size:12px;font-weight:600;color:var(--doux)}`,
   }]);
 
-  /* ---------- Le haut des étapes : quitter, et où l'on en est dans le niveau ---------- */
-  const haut = (t, n, k) => { const l = etapes(t, n); return `<header class="seg"><button class="u-rond" data-go="niv:${t}-${n}" aria-label="Quitter">${ico('fermer', 20)}</button><span role="img" aria-label="Étape ${Math.max(0, k) + 1} sur ${l.length}">${l.map((x) => `<i class="${x.fait ? 'ok' : ''} ${x.k === k ? 'la' : ''} ${x.i && x.cours ? 'saut' : ''}"></i>`).join('')}</span></header>`; };
+  /* ---------- Le haut des étapes : revenir en arrière, où l'on en est, fermer ---------- */
+  const fleche = (action) => (action ? `<button class="u-rond" ${action} aria-label="Revenir en arrière">${ico('retour', 20)}</button>` : '');
+  // L'écran d'avant, dans l'ordre du niveau : objectif, cartes du cours, exercices. Rien avant le premier objectif.
+  const avant = (t, n, x) => {
+    if (x.cours) return `objectif:${t}-${n}-${x.i}`;
+    const y = etapes(t, n)[x.k - 1]; return y.cours ? `${adresse(t, n, y)}|99` : adresse(t, n, y); // 99 : la dernière carte
+  };
+  const haut = (t, n, k, retour) => { const l = etapes(t, n); return `<header class="seg">${fleche(retour)}<span role="img" aria-label="Étape ${Math.max(0, k) + 1} sur ${l.length}">${l.map((x) => `<i class="${x.fait ? 'ok' : ''} ${x.k === k ? 'la' : ''} ${x.i && x.cours ? 'saut' : ''}"></i>`).join('')}</span><button class="u-rond" data-fait="fermer:${t}-${n}" aria-label="Fermer">${ico('fermer', 20)}</button></header>`; };
   const SEG = (v) => `.v-${v} .seg{flex:none;display:flex;align-items:center;gap:14px;padding:14px 16px 8px}
 .v-${v} .seg span{flex:1;display:flex;gap:4px}
 .v-${v} .seg i{flex:1;height:7px;border-radius:7px;background:var(--ligne)}
@@ -113,7 +119,7 @@ const NIVEAU = (() => {
     style,
     html: (D, p) => {
       const { t, n, i } = lire(p), b = tourneeDe(t).niveaux[n - 1].briques[i], l = etapes(t, n).filter((x) => x.i === i), lu = l[0].fait, x = l.find((y) => !y.fait) || l[0], r = l.filter((y) => !y.cours && !y.fait).length || 2;
-      return `${haut(t, n, l[0].k)}<div class="u-corps entre"><p class="num">Objectif ${i + 1} sur 2</p><p class="sauras">À la fin, tu sauras</p><h2>${min1(OBJECTIFS[b])}</h2><p class="plan">${lu ? `Tu as déjà lu le cours. Il reste ${pluriel(r, 'exercice')}.` : `Un cours, puis ${pluriel(r, 'exercice')}.`}</p></div>
+      return `${haut(t, n, l[0].k, i ? `data-go="${adresse(t, n, etapes(t, n)[l[0].k - 1])}"` : '')}<div class="u-corps entre"><p class="num">Objectif ${i + 1} sur 2</p><p class="sauras">À la fin, tu sauras</p><h2>${min1(OBJECTIFS[b])}</h2><p class="plan">${lu ? `Tu as déjà lu le cours. Il reste ${pluriel(r, 'exercice')}.` : `Un cours, puis ${pluriel(r, 'exercice')}.`}</p></div>
         <div class="pied"><button class="u-cta" data-go="${adresse(t, n, x)}">${x.cours ? 'Voir le cours' : 'Faire les exercices'}</button>${lu ? `<button class="lien" data-go="${adresse(t, n, l[0])}">Relire le cours</button>` : ''}</div>`;
     },
     css: base('but') + SEG('but') + `.v-but{background:var(--accent)!important;color:var(--sur-accent)!important}
@@ -139,9 +145,10 @@ const NIVEAU = (() => {
       const [b, d = '', c = '0'] = p.split('|'), niv = d.includes('-') ? lire(d) : null, l = RESSOURCES.ranger(b), retour = `theme:${d || l}`;
       const L = LECONS[b], cartes = L ? L.cartes : [[BRIQUES[b][0], AIDES[b] ? AIDES[b]() : `<span class="vide">${ico('cours', 32)}Maquette : ce cours n’est pas encore écrit.</span>`]], k = Math.min(+c, cartes.length - 1), [titre, texte, v] = cartes[k], fin = k === cartes.length - 1;
       const x = niv && etapes(niv.t, niv.n).find((y) => y.cours && y.i === niv.i);
-      const tete = niv ? haut(niv.t, niv.n, x.k) : `<header class="seg"><button class="u-rond" data-go="${retour}" aria-label="Quitter">${ico('fermer', 20)}</button></header>`;
+      const prec = k ? `data-go="lecon:${b}|${d}|${k - 1}"` : niv ? `data-go="${avant(niv.t, niv.n, x)}"` : '';
+      const tete = niv ? haut(niv.t, niv.n, x.k, prec) : `<header class="seg">${fleche(prec)}<span></span><button class="u-rond" data-go="${retour}" aria-label="Fermer">${ico('fermer', 20)}</button></header>`;
       return `${tete}<div class="u-corps entre"><p class="sur">Cours · ${BRIQUES[b][0]}</p><h2>${titre}</h2>${v ? `<div class="vis">${v}</div>${JOUER.pour(v)}` : ''}<div class="txt ${L ? '' : 'long'}">${L ? `<p>${texte}</p>` : texte}</div></div>
-        <div class="pied">${cartes.length > 1 ? `<div class="points" role="img" aria-label="Carte ${k + 1} sur ${cartes.length}">${cartes.map((_, q) => `<i class="${q === k ? 'on' : ''}"></i>`).join('')}</div>` : ''}<div class="duo">${k ? `<button class="u-rond" data-go="lecon:${b}|${d}|${k - 1}" aria-label="Carte précédente">${ico('retour', 20)}</button>` : ''}<button class="u-cta" ${fin ? `data-fait="lu:${b}|${d}"` : `data-go="lecon:${b}|${d}|${k + 1}"`}>${!fin ? 'Suivant' : niv ? 'Passer aux exercices' : 'Terminer'}</button></div></div>`;
+        <div class="pied">${cartes.length > 1 ? `<div class="points" role="img" aria-label="Carte ${k + 1} sur ${cartes.length}">${cartes.map((_, q) => `<i class="${q === k ? 'on' : ''}"></i>`).join('')}</div>` : ''}<button class="u-cta" ${fin ? `data-fait="lu:${b}|${d}"` : `data-go="lecon:${b}|${d}|${k + 1}"`}>${!fin ? 'Suivant' : niv ? 'Passer aux exercices' : 'Terminer'}</button></div>`;
     },
     css: AIDES.css + base('lecon') + SEG('lecon') + JOUER.css('lecon') + `.v-lecon .u-corps{padding:10px 22px 16px}
 .v-lecon .sur{font-size:14px;font-weight:700;color:var(--doux)}
@@ -153,32 +160,29 @@ const NIVEAU = (() => {
 .v-lecon .vide{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:220px;padding:20px;text-align:center;color:var(--doux);border:2px dashed var(--ligne);border-radius:var(--rayon)}
 .v-lecon .points{display:flex;justify-content:center;gap:7px;margin-bottom:12px}
 .v-lecon .points i{width:8px;height:8px;border-radius:8px;background:var(--ligne)}
-.v-lecon .points .on{width:22px;background:var(--accent)}
-.v-lecon .duo{display:flex;gap:10px}
-.v-lecon .duo .u-rond{width:52px;height:52px}`,
+.v-lecon .points .on{width:22px;background:var(--accent)}`,
   }]);
   ECRANS.lecon = ECRANS.lecon.slice(-1);
 
   /* ---------- 4. L'exercice ---------- */
-  // ETAT.exo : où l'on en est dans l'exercice ouvert. mode : faire, aide (« Pas encore »), ok (réussi).
+  // ETAT.exo : où l'on en est dans l'exercice ouvert. mode : faire, aide (« Pas encore »), ok (dernière question d'un quiz réussie).
   const contenu = (e) => (LECONS[e.brique] ? LECONS[e.brique].exos[+e.cle.slice(-1)] : { vide: true, consigne: 'Maquette : cet exercice n’est pas encore écrit.' });
   const ouvrir = (cle) => { if (!ETAT.exo || ETAT.exo.cle !== cle) { const { t, n } = lire(cle), e = exosDe(t, n).find((x) => x.cle === cle), q = contenu(e).quiz; ETAT.exo = { cle, mode: 'faire', file: q ? q.map((_, k) => k) : [], choix: '' }; } return ETAT.exo; };
   const melanger = (q, k) => { const l = [...q[2]]; l.splice((k * 2 + 1) % (l.length + 1), 0, q[1]); return l; };
   ECRAN('exo', [{
-    id: 'exo', nom: 'Un exercice', idee: 'À la guitare, la personne dit si c’est réussi. En quiz, une question ratée revient à la fin. Réussi : une coche, et on enchaîne.',
+    id: 'exo', nom: 'Un exercice', idee: 'À la guitare, la personne dit si c’est réussi. En quiz, une question ratée revient à la fin. Réussi : on passe directement à la suite.',
     style,
     html: (D, p) => {
       const { t, n } = lire(p), l = etapes(t, n), x = l.find((y) => y.e && y.e.cle === p), c = contenu(x.e), S = ouvrir(p), ok = S.mode === 'ok';
-      const page = (corps, pied, cl = '') => `${haut(t, n, x.k)}<div class="u-corps entre"><p class="sur">Exercice${x.cat ? ` · ${CATS[x.cat].nom}` : ''}</p><h2>${x.nom}</h2>${corps}</div><div class="pied ${cl}">${pied}</div>`;
-      const vis = (v) => (v ? `<div class="vis">${v}</div>` : ''), passer = x.fait ? '' : `<button class="lien" data-fait="passer:${p}">Passer pour l’instant</button>`;
-      const bravo = () => `<p class="bravo">${ico('coche', 22)}Réussi</p><button class="u-cta" data-fait="suite:${p}">Continuer</button>`;
-      if (S.mode === 'aide') return page(`<h3>Qu’est-ce qui coince ?</h3>${(c.aide || [['C’est trop difficile', 'Ralentis, ou reviens au cours.']]).map(([q, r]) => `<details><summary>${q}</summary><p>${r}</p></details>`).join('')}`, `<button class="u-cta" data-fait="refaire:${p}">Réessayer</button><div class="deux"><button class="lien" data-go="${adresse(t, n, l.find((y) => y.cours && y.i === x.i))}">Revoir le cours</button>${passer}</div>`);
+      const page = (corps, pied, cl = '') => `${haut(t, n, x.k, ok ? '' : S.mode === 'aide' ? `data-fait="refaire:${p}"` : `data-go="${avant(t, n, x)}"`)}<div class="u-corps entre"><p class="sur">Exercice${x.cat ? ` · ${CATS[x.cat].nom}` : ''}</p><h2>${x.nom}</h2>${corps}</div><div class="pied ${cl}">${pied}</div>`;
+      const vis = (v) => (v ? `<div class="vis">${v}</div>` : ''), passer = `<button class="lien" ${x.fait ? `data-fait="suite:${p}">Continuer` : `data-fait="passer:${p}">Passer pour l’instant`}</button>`;
+      if (S.mode === 'aide') return page(`<h3>Qu’est-ce qui coince ?</h3>${(c.aide || [['C’est trop difficile', 'Ralentis, ou reviens au cours.']]).map(([q, r]) => `<details><summary>${q}</summary><p>${r}</p></details>`).join('')}`, `<button class="u-cta" data-fait="refaire:${p}">Réessayer</button><div class="deux"><button class="lien" data-go="${adresse(t, n, l.find((y) => y.cours && y.i === x.i))}">Revoir le cours</button>${passer}</div><button class="lien" data-fait="quitter:${t}-${n}">Quitter le niveau</button>`);
       if (c.quiz) {
         const k = S.file[0] ?? S.der, q = c.quiz[k], rep = S.choix, juste = rep === q[1], tot = c.quiz.length;
         return page(`${tot > 1 ? `<p class="compte" role="img" aria-label="${tot - S.file.length} sur ${tot}">${c.quiz.map((_, z) => `<i class="${z < tot - S.file.length + (rep && juste && !ok ? 1 : 0) ? 'on' : ''}"></i>`).join('')}</p>` : ''}${vis(q[4])}<h3>${q[0]}</h3><div class="rep">${melanger(q, k).map((r) => `<button ${rep ? 'disabled' : `data-fait="repondre:${p}|${r}"`} class="${rep && r === q[1] ? 'bon' : rep === r ? 'faux' : ''}">${r}${rep && r === q[1] ? ico('coche', 20) : ''}</button>`).join('')}</div>`,
-          rep ? `<p class="exp"><b>${juste ? 'Oui.' : 'Pas tout à fait.'}</b> ${q[3]}</p>${ok ? bravo() : `<button class="u-cta" data-fait="question:${p}">${juste ? 'Question suivante' : 'Compris'}</button>`}` : passer, rep ? 'plein' : '');
+          rep ? `<p class="exp"><b>${juste ? 'Oui.' : 'Pas tout à fait.'}</b> ${q[3]}</p><button class="u-cta" ${ok ? `data-fait="suite:${p}">Continuer` : `data-fait="question:${p}">${juste ? 'Question suivante' : 'Compris'}`}</button>` : passer, rep ? 'plein' : '');
       }
-      return page(`<p class="consigne">${c.consigne}</p>${vis(c.v)}${c.rythme ? JOUER.rythme(c.rythme) : JOUER.pour(c.v)}${c.quand ? `<p class="quand"><b>C’est réussi quand</b>${c.quand}</p>` : ''}`, ok ? bravo() : `<div class="deux"><button class="non" data-fait="coince:${p}">Pas encore</button><button class="u-cta" data-fait="reussi:${p}">J’y arrive</button></div>${passer}`, ok ? 'plein' : '');
+      return page(`<p class="consigne">${c.consigne}</p>${vis(c.v)}${c.rythme ? JOUER.rythme(c.rythme) : JOUER.pour(c.v)}${c.quand ? `<p class="quand"><b>C’est réussi quand</b>${c.quand}</p>` : ''}`, `<div class="deux"><button class="non" data-fait="coince:${p}">Pas encore</button><button class="u-cta" data-fait="reussi:${p}">J’y arrive</button></div>${x.fait ? '' : passer}`);
     },
     css: base('exo') + SEG('exo') + JOUER.css('exo') + `.v-exo .u-corps{padding:10px 22px 16px}
 .v-exo .sur{font-size:14px;font-weight:700;color:var(--doux)}
@@ -199,7 +203,6 @@ const NIVEAU = (() => {
 .v-exo .non{min-height:52px;border-radius:999px;border:2px solid var(--ligne);background:var(--carte);text-align:center;font-weight:800}
 .v-exo .plein{border-top:1px solid var(--ligne);background:var(--carte);animation:exo-monte .25s ease-out}
 .v-exo .exp{margin:4px 0 12px;font-size:16px;line-height:1.4}
-.v-exo .bravo{display:flex;align-items:center;gap:8px;margin:2px 0 12px;font:800 19px var(--titre);color:var(--accent2)}
 .v-exo details{border-top:1px solid var(--ligne)}
 .v-exo summary{display:flex;align-items:center;justify-content:space-between;min-height:56px;font-size:17px;font-weight:700;cursor:pointer;list-style:none}
 .v-exo summary::-webkit-details-marker{display:none}
@@ -244,14 +247,18 @@ const NIVEAU = (() => {
     ETAT.exo.apres = avant !== 'termine' && etat(t, n) === 'termine' ? 'niveau' : objFait(t, n, i) ? 'objectif' : ''; if (ETAT.exo.apres === 'niveau') titre.niveau = { t, n };
   };
   const FAIT = {
-    lu: (q) => { const [b, d] = q.split('|'), av = d.includes('-') && lire(d); ETAT.lus.add(b); if (!av) return vers(`theme:${d || RESSOURCES.ranger(b)}`); partir(av.t); const l = etapes(av.t, av.n).filter((x) => x.i === av.i && !x.cours), x = l.find((y) => !y.fait) || l[0]; ETAT.exo = null; return vers(adresse(av.t, av.n, x)); },
+    lu: (q) => { const [b, d] = q.split('|'), av = d.includes('-') && lire(d); ETAT.lus.add(b); if (!av) return vers(`theme:${d || RESSOURCES.ranger(b)}`); partir(av.t); const l = etapes(av.t, av.n).filter((x) => x.i === av.i && !x.cours), x = l.find((y) => !y.fait && !y.passe) || l.find((y) => !y.fait) || l[0], S = ETAT.exo;
+      if (S && S.cle === x.e.cle && S.mode !== 'ok') S.mode = 'faire'; else ETAT.exo = null; // un quiz commencé reprend où il en était
+      return vers(adresse(av.t, av.n, x)); },
     repondre: (q) => { const [p, r] = q.split('|'), S = ouvrir(p), { t, n } = lire(p), Q = contenu(exosDe(t, n).find((e) => e.cle === p)).quiz, k = S.file[0]; S.choix = r; S.der = k; if (r === Q[k][1] && S.file.length === 1) { S.file = []; S.mode = 'ok'; valider(p); } return vers(`exo:${p}`); },
     question: (p) => { const S = ouvrir(p), { t, n } = lire(p), Q = contenu(exosDe(t, n).find((e) => e.cle === p)).quiz, k = S.file.shift(); if (S.choix !== Q[k][1]) S.file.push(k); S.choix = ''; return vers(`exo:${p}`); },
-    reussi: (p) => { ouvrir(p).mode = 'ok'; valider(p); return vers(`exo:${p}`); },
+    reussi: (p) => { ouvrir(p); valider(p); return FAIT.suite(p); },
     coince: (p) => { ouvrir(p).mode = 'aide'; return vers(`exo:${p}`); },
     refaire: (p) => { ouvrir(p).mode = 'faire'; return vers(`exo:${p}`); },
     passer: (p) => { const { t, n } = lire(p); ETAT.passes.add(p); ETAT.exo = null; partir(t); const x = etapes(t, n).find((y) => y.e && y.e.cle === p); return vers(suite(t, n, x.k, x.i)); },
     suite: (p) => { const { t, n } = lire(p), S = ETAT.exo || {}, x = etapes(t, n).find((y) => y.e && y.e.cle === p); ETAT.exo = null; if (S.apres === 'niveau') return { ecran: 'gain' }; if (S.apres === 'objectif') return vers(`bravo:${t}-${n}-${x.i}`); if (S.apres === 'deja' && etat(t, n) === 'termine') return vers(`niv:${t}-${n}`); return vers(suite(t, n, x.k, x.i)); },
+    fermer: (p) => { ETAT.exo = null; return vers(`niv:${p}`); },
+    quitter: (p) => { ETAT.exo = null; return vers(`route:${lire(p).t}`); },
     niv: (p) => { const { t, n } = lire(p); return terminer(t, n, () => { exosDe(t, n).forEach((e) => { acquerir(e.cle); ETAT.passes.delete(e.cle); ETAT.lus.add(e.brique); }); }); },
     fiche: (id) => { ETAT.lus.add('F-' + id); return vers(`theme:${RESSOURCES.rayonDe(id)}`); },
   };

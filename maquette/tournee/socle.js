@@ -19,6 +19,8 @@ const AIDE = {
   },
   icone(nom, taille = 22) {
     const I = {
+      // Le menu : une case cochée pour Daily, le camion de tournée pour Tournées. « jour » et « cours » servent ailleurs.
+      daily: '<path d="M20 12v8H4V4h11M8 11l4 4 9-10"/>', camion: '<path d="M4.8 17H2V6h12v11H9.2M14 9.5h4l4 4V17h-2.3M14 17h1.3"/><circle cx="7" cy="17.5" r="2.2"/><circle cx="17.5" cy="17.5" r="2.2"/>',
       jour: '<path d="M4 11l8-7 8 7v9H4z"/>', cours: '<path d="M3 5h7l2 2 2-2h7v14h-7l-2 2-2-2H3zM12 7v13"/>', defis: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM12 14v5M8 20h8M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>', outils: '<path d="M12 3l6 17H6zM12 14l5-8"/>',
       profil: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5.5 15-5.5 16 0"/>', oreille: '<path d="M6 9a6 6 0 1 1 12 0c0 3-3 4-3.5 6.5C14 19 12.5 21 10 21a3.5 3.5 0 0 1-3.5-3M9 9a3 3 0 0 1 6 0c0 2-2.5 2-2.5 4"/>',
       rythme: '<path d="M8 21l3-18h2l3 18zM9 15h6M12 15l6-9"/>', manche: '<path d="M7 3v18M17 3v18M7 8h10M7 13h10M7 18h10"/>', pratique: '<path d="M12 3c5 0 8 1.5 8 4 0 4-5 14-8 14S4 11 4 7c0-2.5 3-4 8-4z"/>',

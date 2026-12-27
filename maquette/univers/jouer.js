@@ -23,7 +23,22 @@ const JOUER = (() => {
     <div class="tempo"><button data-son="moins" aria-label="Moins vite">−</button><span><b>${r.bpm}</b> par minute</span><button data-son="plus" aria-label="Plus vite">+</button></div>${bouton('rythme', 'Lancer')}</div>`;
   let actif = null;
   const repos = () => { $$('.joue').forEach((x) => x.classList.remove('joue')); $$('.tps i').forEach((x) => { x.className = ''; }); if (actif) { actif.innerHTML = `${ico.on}<span>${actif.dataset.mot}</span>`; actif = null; } };
-  const arreter = () => { if (SON.enCours()) SON.stop(); repos(); };
+  // Toucher un dessin d'accord : la corde la plus proche du doigt sonne, et sa note s'écrit dessous. Les cordes touchées se mélangent, comme sur la guitare.
+  const NOMS = ['Do', 'Do♯', 'Ré', 'Ré♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'];
+  let main = null;
+  const lacher = () => { if (!main) return; const g = main.g; main = null; g.gain.setTargetAtTime(0, g.context.currentTime, 0.02); setTimeout(() => g.disconnect(), 300); };
+  const toucher = (svg, x) => {
+    if (actif) arreter();
+    const loin = (c) => { const r = c.getBoundingClientRect(); return Math.abs((r.left + r.right) / 2 - x); };
+    const c = [...svg.querySelectorAll('[data-corde]')].reduce((a, b) => (loin(b) < loin(a) ? b : a)), i = +c.dataset.corde, f = JSON.parse(svg.dataset.touche)[i], mot = svg.querySelector('.son');
+    if (!main) { SON.reveiller(); main = SON.bus(); }
+    const t = main.g.context.currentTime + 0.01;
+    SON.pincer(main, t, i, SON.VIDE[i] + (f || 0), 1.2);
+    if (f === null) main.voix[i].g.gain.setTargetAtTime(0, t + 0.012, 0.018); // corde à ne pas jouer : un son étouffé
+    $$('.son').forEach((m) => { m.textContent = ''; }); mot.setAttribute('x', 20 + i * 22); mot.textContent = f === null ? '×' : EN_LETTRES(`>${NOMS[(SON.VIDE[i] + f) % 12]}<`).slice(1, -1);
+    $$('[data-corde].joue').forEach((o) => o.classList.remove('joue')); if (f !== null) { c.classList.add('joue'); clearTimeout(toucher.fin); toucher.fin = setTimeout(() => c.classList.remove('joue'), 900); }
+  };
+  const arreter = () => { if (SON.enCours()) SON.stop(); lacher(); repos(); };
   const demarrer = (b) => { arreter(); actif = b; b.dataset.mot = b.innerText.trim(); b.innerHTML = `${ico.off}<span>Arrêter</span>`; };
   const montrer = (els, k) => els.forEach((x, i) => x.classList.toggle('joue', i === k));
   const FAIRE = {
@@ -42,10 +57,11 @@ const JOUER = (() => {
     tempo: (b, d) => { const z = b.closest('.ry'), v = Math.max(40, Math.min(120, +z.dataset.bpm + d)), va = SON.enCours(); z.dataset.bpm = v; z.querySelector('.tempo b').textContent = v; if (va) FAIRE.rythme(z.querySelector('.ecoute')); },
     moins: (b) => FAIRE.tempo(b, -5), plus: (b) => FAIRE.tempo(b, 5),
   };
-  document.addEventListener('click', (e) => { const b = e.target.closest('[data-son]'); if (b) { if (b === actif) arreter(); else FAIRE[b.dataset.son](b); } }, true);
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-son]'); if (b) { if (b === actif) arreter(); else FAIRE[b.dataset.son](b); return; } const d = e.target.closest('#scene svg[data-touche]'); if (d) toucher(d, e.clientX); }, true);
   // L'accord de Mi mineur, pour entendre la guitare qu'on choisit.
   const essai = (son) => { SON.timbre(son); SON.accords([[[0, 2, 2, 0, 0, 0], 0]], { ecart: 0.04 }); };
-  const css = (v) => `.v-${v} .ecoute{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;margin:12px auto 0;padding:0 24px;border-radius:999px;background:var(--fond2);font-weight:800}
+  const css = (v) => `.v-${v} svg[data-touche]{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.v-${v} .ecoute{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;margin:12px auto 0;padding:0 24px;border-radius:999px;background:var(--fond2);font-weight:800}
 .v-${v} [data-corde]{transition:stroke .15s}
 .v-${v} [data-corde].joue{stroke:var(--accent);opacity:1}
 .v-${v} .vis svg.joue{outline:4px solid var(--or);outline-offset:2px;border-radius:14px}
